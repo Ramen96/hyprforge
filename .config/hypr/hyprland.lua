@@ -1,0 +1,15 @@
+-- If you get a "nil value" error, check that the file using app.*
+-- has its own: local app = require("Default_Apps.app")
+-- Locals dont't carry over between files
+require("ENVIRONMENT_VARIABLES.env")
+require("Monitors.monitor")
+require("Autostart.start")
+require("permissions")
+require("Look_And_Feel.general")
+require("Misc.misc")
+require("Layers.layers")
+require("Hardware_Peripheral_Settings.settings")
+require("Windows_And_Workspaces.settings")
+require("Keybindings.settings")
+require("Themes.loader")
+require("Game_mode.settings")

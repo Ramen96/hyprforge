@@ -1,0 +1,25 @@
+{
+  "colors": {
+    "bg": "#1c1810",
+    "surface": "#2a241a",
+    "overlay": "#3b3324",
+    "fg": "#efe2c4",
+    "muted": "#a8987a",
+    "accent": "#e0a84a",
+    "accent2": "#c76a3a",
+    "success": "#9fbf6a",
+    "warning": "#e8c55a",
+    "error": "#d9583f",
+    "tray": "#2a241a"
+  },
+  "hyprland": {
+    "rounding": 3,
+    "gaps_in": 4,
+    "gaps_out": 8,
+    "border_size": 2
+  },
+  "waybar": {
+    "floating": false,
+    "height": 30
+  }
+}

@@ -1,0 +1,142 @@
+local json = require("dkjson")
+local dir = os.getenv("HOME") .. "/.config/hypr/Themes/"
+
+-- which theme is active
+local f = io.open(dir .. "current")
+local name = f and f:read("l") or "default"
+if f then
+	f:close()
+end
+
+-- load that theme's JSON
+local tf = assert(io.open(dir .. name .. ".json"))
+local theme = assert(json.decode(tf:read("a")))
+tf:close()
+
+local c = theme.colors
+local h = theme.hyprland
+
+-- apply to Hyprland
+hl.config({
+	general = {
+		gaps_in = h.gaps_in,
+		gaps_out = h.gaps_out,
+		border_size = h.border_size,
+		col = { active_border = "rgb(" .. c.accent:sub(2) .. ")" },
+	},
+	decoration = { rounding = h.rounding },
+})
+
+-- write Waybar colours
+local css = io.open(os.getenv("HOME") .. "/.config/waybar/colors.css", "w")
+if css then
+	for k, v in pairs(c) do
+		css:write(("@define-color %s %s;\n"):format(k, v))
+	end
+	css:close()
+end
+
+local home = os.getenv("HOME")
+local r = h.rounding
+
+-- Waybar: layout + shape
+local w = theme.waybar or {}
+local floating = w.floating ~= false
+local gap = floating and h.gaps_out or 0
+
+local layout = io.open(home .. "/.config/waybar/layout.jsonc", "w")
+if layout then
+	layout:write(([[{
+    "height": %d,
+    "margin-top": %d,
+    "margin-left": %d,
+    "margin-right": %d
+}
+]]):format(w.height or 32, gap, gap, gap))
+	layout:close()
+end
+
+local shape = io.open(home .. "/.config/waybar/shape.css", "w")
+if shape then
+	shape:write(("* { border-radius: %dpx; }\n"):format(r))
+	if floating then
+		shape:write("window#waybar { background: transparent; border-radius: 0; }\n")
+	else
+		shape:write("window#waybar { background: @bg; border-radius: 0; }\n")
+		shape:write(".modules-left, .modules-center, .modules-right { margin: 4px 6px; }\n")
+	end
+	shape:close()
+end
+
+-- config changes need a full Waybar reload, not just CSS
+os.execute("pkill -USR2 waybar")
+os.execute("pkill -USR2 ghostty")
+
+-- Fuzzel: colours + rounding
+local function fz(hex)
+	return hex:sub(2) .. "ff"
+end
+local fzl = io.open(home .. "/.config/fuzzel/theme.ini", "w")
+if fzl then
+	fzl:write("[colors]\n")
+	fzl:write("background=" .. fz(c.bg) .. "\n")
+	fzl:write("text=" .. fz(c.fg) .. "\n")
+	fzl:write("match=" .. fz(c.accent) .. "\n")
+	fzl:write("selection=" .. fz(c.overlay) .. "\n")
+	fzl:write("selection-text=" .. fz(c.fg) .. "\n")
+	fzl:write("selection-match=" .. fz(c.accent2) .. "\n")
+	fzl:write("border=" .. fz(c.accent) .. "\n")
+	fzl:write(("[border]\nradius=%d\nwidth=%d\n"):format(r, h.border_size))
+	fzl:close()
+end
+
+-- hyprlock: theme variables
+local function rgb(hex)
+	return "rgb(" .. hex:sub(2) .. ")"
+end
+local hl_lock = io.open(home .. "/.config/hypr/hyprlock-theme.conf", "w")
+if hl_lock then
+	for k, v in pairs(c) do
+		hl_lock:write(("$%s = %s\n"):format(k, rgb(v)))
+		hl_lock:write(("$%s_hex = %s\n"):format(k, v:sub(2)))
+	end
+	hl_lock:write(("$rounding = %d\n$border_size = %d\n"):format(r, h.border_size))
+	hl_lock:close()
+end
+
+-- Ghostty: colours
+-- A theme can supply its own 16 colours with a "terminal" array;
+-- otherwise they're built from the theme's colour roles.
+local ansi = theme.terminal
+	or {
+		c.surface,
+		c.error,
+		c.success,
+		c.warning,
+		c.accent,
+		c.accent2,
+		c.accent,
+		c.fg,
+		c.muted,
+		c.error,
+		c.success,
+		c.warning,
+		c.accent,
+		c.accent2,
+		c.accent,
+		c.fg,
+	}
+local gt = io.open(home .. "/.config/ghostty/theme.conf", "w")
+if gt then
+	gt:write("background = " .. c.bg .. "\n")
+	gt:write("foreground = " .. c.fg .. "\n")
+	gt:write("cursor-color = " .. c.accent .. "\n")
+	gt:write("selection-background = " .. c.overlay .. "\n")
+	gt:write("selection-foreground = " .. c.fg .. "\n")
+	for i, v in ipairs(ansi) do
+		gt:write(("palette = %d=%s\n"):format(i - 1, v))
+	end
+	gt:close()
+end
+
+return theme

@@ -1,0 +1,105 @@
+@import "colors.css";
+@import "shape.css";
+
+* {
+    font-family: "JetBrainsMono Nerd Font Propo", sans-serif;
+    font-size: 13px;
+    border: none;
+    min-height: 0;
+}
+
+
+tooltip {
+    background: @surface;
+    border: 1px solid @overlay;
+}
+tooltip label {
+    color: @fg;
+}
+
+
+/* Shared pill look */
+#workspaces,
+#clock,
+#network,
+#pulseaudio,
+#cpu,
+#memory,
+#power-profiles-daemon,
+#upower,
+#backlight,
+#tray,
+#custom-power {
+    background: @surface;
+    color: @fg;
+    padding: 0 12px;
+}
+
+#tray { background: @tray; }
+
+/* Left: workspaces */
+#workspaces {
+    padding: 0 4px;
+}
+#workspaces button {
+    padding: 0 8px;
+    margin: 3px 2px;
+    color: @muted;
+    background: transparent;
+}
+#workspaces button:hover {
+    background: @overlay;
+    color: @fg;
+}
+#workspaces button.active {
+    background: @accent;
+    color: @bg;
+}
+#workspaces button.urgent {
+    background: @error;
+    color: @bg;
+}
+
+/* Centre: clock */
+#clock {
+    color: @accent;
+    font-weight: bold;
+    padding: 0 16px;
+}
+
+/* Right: stats */
+#cpu,
+#memory {
+    color: @fg;
+}
+
+#power-profiles-daemon.performance {
+    color: @accent2;
+}
+#power-profiles-daemon.power-saver {
+    color: @success;
+}
+
+#network.disconnected {
+    color: @error;
+}
+
+#pulseaudio.muted {
+    color: @muted;
+}
+
+#upower.charging {
+    color: @success;
+}
+
+#tray > .needs-attention {
+    background: @error;
+}
+
+#custom-power {
+    color: @accent2;
+    padding: 0 14px;
+}
+#custom-power:hover {
+    background: @overlay;
+}
