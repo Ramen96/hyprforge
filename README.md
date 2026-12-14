@@ -86,7 +86,7 @@ sudo pacman -S --needed \
   bluez bluez-utils blueman \
   upower power-profiles-daemon polkit \
   ttf-jetbrains-mono-nerd \
-  plasma-integration archlinux-xdg-menu breeze breeze-gtk breeze-icons
+  plasma-integration archlinux-xdg-menu breeze breeze-gtk breeze-icons dolphin
 ```
 
 If `hyprshutdown` isn't in the repos, get it from the AUR with `paru -S hyprshutdown`.
@@ -162,7 +162,8 @@ Wallpaper: `paru -S awww chafa`. Wallpapers live in `~/Pictures/Wallpapers` (fal
 | `archlinux-xdg-menu` | Fixes Dolphin's empty "Open with" menu (`XDG_MENU_PREFIX=arch-`) |
 | `breeze-gtk` | GTK theme (Breeze), set with `gsettings` in autostart to match KDE |
 | `breeze-icons` | Icon theme (`breeze`) |
-| `breeze` | Cursor theme (`breeze_cursors`) |
+| `breeze` | Cursor theme (`breeze_cursors`) and the Qt widget style |
+| `dolphin` | File manager |
 
 ### Wallpaper
 
@@ -206,6 +207,8 @@ The GTK theme is named `Breeze`, not `Breeze-Dark`, because Breeze GTK takes its
 ```
 grep -E "theme-name|icon-theme" ~/.config/gtk-3.0/settings.ini
 ```
+
+**On a machine without Plasma** (a fresh laptop install, say), there's no KDE colour scheme for Breeze to read, so apps come out in the light theme. Either install `plasma-desktop` and log in to Plasma once to set your colours, or set the GTK theme to `'Breeze-Dark'` directly in autostart. Qt apps will still use the light scheme until a KDE colour scheme exists in `~/.config/kdeglobals`.
 
 To test it, open a GTK app (Bluetooth Manager or Volume Control) and a Qt app (Dolphin). Both should look like Plasma.
 
