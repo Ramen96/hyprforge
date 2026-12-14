@@ -57,10 +57,10 @@ hl.window_rule({
 	size = "400 500",
 })
 
--- Wallpaper picker (Super+W): floating, centred
+-- Wallpaper picker (Super+W): floating, centred, room for the preview
 hl.window_rule({
-	name = "float-waypaper",
-	match = { class = "^waypaper$" },
+	name = "float-wallpicker",
+	match = { class = "^com\\.hyprforge\\.wallpicker$" },
 
 	float = true,
 	center = true,

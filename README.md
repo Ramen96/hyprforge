@@ -50,7 +50,8 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 │   │   └── *.json                    # One file per theme
 │   └── scripts/
 │       ├── powermenu.sh              # Fuzzel power menu
-│       ├── themepicker.sh            # Fuzzel theme picker
+│       ├── themepicker.sh            # Live theme picker (fzf in Ghostty)
+│       ├── wallpicker.sh             # Live wallpaper picker (fzf + chafa in Ghostty)
 │       └── xdpi.sh                   # Sets XWayland DPI from monitor scale (Steam sizing)
 ├── waybar/
 │   ├── config.jsonc
@@ -80,7 +81,7 @@ Requires **Hyprland 0.55 or newer**, the first version with the Lua config.
 sudo pacman -S --needed \
   hyprland hyprlock hypridle hyprshot hyprshutdown hyprpolkitagent \
   waybar fuzzel mako libnotify ghostty \
-  cliphist wl-clipboard entr jq xorg-xrdb stow \
+  cliphist wl-clipboard entr jq xorg-xrdb stow fzf \
   pipewire pipewire-pulse wireplumber pavucontrol playerctl brightnessctl \
   bluez bluez-utils blueman \
   upower power-profiles-daemon polkit \
@@ -89,6 +90,8 @@ sudo pacman -S --needed \
 ```
 
 If `hyprshutdown` isn't in the repos, get it from the AUR with `paru -S hyprshutdown`.
+
+Wallpaper: `paru -S awww chafa`. Wallpapers live in `~/Pictures/Wallpapers` (falls back to `~/Pictures`). The last pick is saved in `~/.cache/hyprforge/wallpaper` and restored at login.
 
 ### Core
 
@@ -147,6 +150,7 @@ If `hyprshutdown` isn't in the repos, get it from the AUR with `paru -S hyprshut
 | Package | Used for |
 |---|---|
 | `entr` | Watches the theme files and reloads Hyprland when you save one |
+| `fzf` | Live theme picker: arrow keys preview each theme, Enter keeps it, Esc reverts |
 | `jq`, `xorg-xrdb` | `scripts/xdpi.sh` sets the XWayland DPI from the monitor's scale at login, so Steam is the right size on any screen |
 | `dkjson.lua` | JSON parser for the loader. **Bundled in this repo**, so there's nothing to install |
 
@@ -159,6 +163,13 @@ If `hyprshutdown` isn't in the repos, get it from the AUR with `paru -S hyprshut
 | `breeze-gtk` | GTK theme (Breeze), set with `gsettings` in autostart to match KDE |
 | `breeze-icons` | Icon theme (`breeze`) |
 | `breeze` | Cursor theme (`breeze_cursors`) |
+
+### Wallpaper
+
+| Package | Used for |
+|---|---|
+| `awww` | Wallpaper daemon with animated transitions (successor to swww) |
+| `chafa` | Image previews in the wallpaper picker (Super + W), an fzf picker in Ghostty |
 
 ### Optional
 
@@ -238,8 +249,9 @@ It prints nothing if everything is installed.
 | Super + Shift + S | Region screenshot to the clipboard |
 | Super + Escape | Power menu |
 | Ctrl + Alt + Q | Lock screen |
-| Super + Shift + T | Theme picker |
+| Super + Shift + T | Theme picker (arrows preview live, Enter keeps, Esc reverts) |
 | Super + Shift + G | Toggle game mode |
+| Super + W | Wallpaper picker (arrows preview live, Enter keeps, Esc reverts) |
 | Super + H / J / K / L | Move focus left / down / up / right |
 | Super + F | Toggle floating |
 | Super + T | Toggle split direction |

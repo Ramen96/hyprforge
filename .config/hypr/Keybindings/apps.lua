@@ -12,4 +12,7 @@ hl.bind(
 	mainMod .. " + SHIFT + T",
 	hl.dsp.exec_cmd("ghostty --class=com.hyprforge.themepicker -e ~/.config/hypr/scripts/themepicker.sh")
 )
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("waypaper"))
+hl.bind(
+	mainMod .. " + W",
+	hl.dsp.exec_cmd("ghostty --class=com.hyprforge.wallpicker -e ~/.config/hypr/scripts/wallpicker.sh")
+)
