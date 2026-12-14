@@ -70,7 +70,6 @@ end
 
 -- config changes need a full Waybar reload, not just CSS
 os.execute("pkill -USR2 waybar")
-os.execute("pkill -USR2 ghostty")
 
 -- Fuzzel: colours + rounding
 local function fz(hex)
@@ -138,6 +137,8 @@ if gt then
 	end
 	gt:close()
 end
+
+os.execute("pkill -USR2 ghostty")
 
 -- Mako: notifications
 os.execute("mkdir -p " .. home .. "/.config/mako")
