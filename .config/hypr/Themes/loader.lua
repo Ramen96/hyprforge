@@ -37,6 +37,10 @@ hl.config({
 			passes = h.blur_passes or 3,
 		},
 	},
+	misc = {
+		background_color = "rgb(" .. c.bg:sub(2) .. ")",
+		disable_hyprland_logo = true,
+	},
 })
 
 -- write Waybar colours
@@ -171,6 +175,6 @@ if mk then
 	mk:write(("\n[urgency=high]\nborder-color=%s\n"):format(c.error))
 	mk:close()
 end
-os.execute("makoctl reload")
+os.execute("pgrep -x mako >/dev/null && makoctl reload")
 
 return theme
