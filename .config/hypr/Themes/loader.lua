@@ -22,7 +22,12 @@ hl.config({
 		gaps_in = h.gaps_in,
 		gaps_out = h.gaps_out,
 		border_size = h.border_size,
-		col = { active_border = "rgb(" .. c.accent:sub(2) .. ")" },
+		col = {
+			active_border = {
+				colors = { "rgb(" .. c.accent:sub(2) .. ")", "rgb(" .. c.accent2:sub(2) .. ")" },
+				angle = 45,
+			},
+		},
 	},
 	decoration = { rounding = h.rounding },
 })
