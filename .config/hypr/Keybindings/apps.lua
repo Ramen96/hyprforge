@@ -8,4 +8,8 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m region --clipboa
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu | wl-copy"))
 hl.bind("CTRL + ALT + Q", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("~/.config/hypr/scripts/powermenu.sh"))
-hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/themepicker.sh"))
+hl.bind(
+	mainMod .. " + SHIFT + T",
+	hl.dsp.exec_cmd("ghostty --class=com.hyprforge.themepicker -e ~/.config/hypr/scripts/themepicker.sh")
+)
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("waypaper"))

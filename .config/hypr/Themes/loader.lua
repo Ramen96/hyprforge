@@ -29,7 +29,14 @@ hl.config({
 			},
 		},
 	},
-	decoration = { rounding = h.rounding },
+	decoration = {
+		rounding = h.rounding,
+		blur = {
+			enabled = true,
+			size = h.blur_size or 8,
+			passes = h.blur_passes or 3,
+		},
+	},
 })
 
 -- write Waybar colours
@@ -134,6 +141,11 @@ local gt = io.open(home .. "/.config/ghostty/theme.conf", "w")
 if gt then
 	gt:write("background = " .. c.bg .. "\n")
 	gt:write("foreground = " .. c.fg .. "\n")
+	local g = theme.ghostty or {}
+	gt:write(("background-opacity = %.2f\n"):format(g.opacity or 0.9))
+	if (g.opacity or 0.9) < 1 then
+		gt:write("background-blur = true\n")
+	end
 	gt:write("cursor-color = " .. c.accent .. "\n")
 	gt:write("selection-background = " .. c.overlay .. "\n")
 	gt:write("selection-foreground = " .. c.fg .. "\n")

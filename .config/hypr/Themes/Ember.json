@@ -1,14 +1,28 @@
 {
   "colors": {
-    "bg": "#16110e", "surface": "#231a15", "overlay": "#33261e",
-    "fg": "#f0e3d6", "muted": "#a08c7a",
-    "accent": "#e8743b", "accent2": "#d9b44a",
-    "success": "#9cc46b", "warning": "#e8b43b", "error": "#e05252",
+    "bg": "#16110e",
+    "surface": "#231a15",
+    "overlay": "#33261e",
+    "fg": "#f0e3d6",
+    "muted": "#a08c7a",
+    "accent": "#e8743b",
+    "accent2": "#d9b44a",
+    "success": "#9cc46b",
+    "warning": "#e8b43b",
+    "error": "#e05252",
     "tray": "#2b3746"
   },
-  "hyprland": { "rounding": 2, "gaps_in": 4, "gaps_out": 8, "border_size": 2 },
+  "hyprland": {
+    "rounding": 2,
+    "gaps_in": 4,
+    "gaps_out": 8,
+    "border_size": 2
+  },
   "waybar": {
     "floating": false,
     "height": 32
+  },
+  "ghostty": {
+    "opacity": 1
   }
 }

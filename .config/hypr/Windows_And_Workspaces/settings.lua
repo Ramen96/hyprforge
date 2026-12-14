@@ -46,3 +46,23 @@ hl.window_rule({
 	move = "20 monitor_h-120",
 	float = true,
 })
+
+-- Theme picker (Super+Shift+T): small floating window, centred
+hl.window_rule({
+	name = "float-themepicker",
+	match = { class = "^com\\.hyprforge\\.themepicker$" },
+
+	float = true,
+	center = true,
+	size = "400 500",
+})
+
+-- Wallpaper picker (Super+W): floating, centred
+hl.window_rule({
+	name = "float-waypaper",
+	match = { class = "^waypaper$" },
+
+	float = true,
+	center = true,
+	size = "60% 60%",
+})

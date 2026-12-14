@@ -21,5 +21,8 @@
   "waybar": {
     "floating": false,
     "height": 30
+  },
+  "ghostty": {
+    "opacity": 1
   }
 }
