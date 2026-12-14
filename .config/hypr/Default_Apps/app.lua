@@ -7,4 +7,5 @@ return {
 	terminal = "ghostty",
 	fileManager = "dolphin",
 	menu = "fuzzel",
+	browser = "zen-browser",
 }

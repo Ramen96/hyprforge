@@ -7,6 +7,7 @@ hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(app.menu))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu | wl-copy"))
 hl.bind("CTRL + ALT + Q", hl.dsp.exec_cmd("hyprlock"))
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(app.browser))
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("~/.config/hypr/scripts/powermenu.sh"))
 hl.bind(
 	mainMod .. " + SHIFT + T",
