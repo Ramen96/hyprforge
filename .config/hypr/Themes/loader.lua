@@ -139,4 +139,20 @@ if gt then
 	gt:close()
 end
 
+-- Mako: notifications
+os.execute("mkdir -p " .. home .. "/.config/mako")
+local mk = io.open(home .. "/.config/mako/config", "w")
+if mk then
+	mk:write(("background-color=%s\n"):format(c.surface))
+	mk:write(("text-color=%s\n"):format(c.fg))
+	mk:write(("border-color=%s\n"):format(c.accent))
+	mk:write(("progress-color=over %s\n"):format(c.overlay))
+	mk:write(("border-size=%d\n"):format(h.border_size))
+	mk:write(("border-radius=%d\n"):format(r))
+	mk:write("default-timeout=5000\n")
+	mk:write(("\n[urgency=high]\nborder-color=%s\n"):format(c.error))
+	mk:close()
+end
+os.execute("makoctl reload")
+
 return theme
