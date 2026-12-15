@@ -52,7 +52,11 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 │       ├── powermenu.sh              # Fuzzel power menu
 │       ├── themepicker.sh            # Live theme picker (fzf in Ghostty)
 │       ├── wallpicker.sh             # Live wallpaper picker (fzf + chafa in Ghostty)
-│       └── xdpi.sh                   # Sets XWayland DPI from monitor scale (Steam sizing)
+│       ├── xdpi.sh                   # Sets XWayland DPI from monitor scale (Steam sizing)
+│       ├── nightshift.sh             # Night shift on/off (hyprsunset)
+│       ├── gamemode-toggle.sh        # Game mode from the notification centre
+│       ├── dnd-toggle.sh             # Do not disturb from the notification centre
+│       └── wifi-toggle.sh            # Wi-Fi radio on/off
 ├── waybar/
 │   ├── config.jsonc
 │   ├── style.css
@@ -85,7 +89,7 @@ Requires **Hyprland 0.55 or newer**, the first version with the Lua config.
 ```
 sudo pacman -S --needed \
   hyprland hyprlock hypridle hyprshot hyprshutdown hyprpolkitagent \
-  waybar fuzzel swaync libnotify ghostty \
+  waybar fuzzel swaync hyprsunset libnotify ghostty \
   cliphist wl-clipboard entr jq xorg-xrdb stow fzf \
   neovim ripgrep fd tree-sitter-cli gcc make unzip nodejs npm python clang cmake imagemagick \
   pipewire pipewire-pulse wireplumber pavucontrol playerctl brightnessctl \
@@ -116,7 +120,8 @@ Wallpaper: `paru -S awww chafa`. Wallpapers live in `~/Pictures/Wallpapers` (fal
 |---|---|
 | `waybar` | Status bar |
 | `fuzzel` | App launcher, clipboard picker, power menu, theme picker |
-| `swaync` | Notifications, plus a slide-out notification centre (Super + N, or the bell in Waybar) |
+| `swaync` | Notifications, plus a slide-out notification centre (Super + N, or the bell in Waybar) with quick toggles, volume and media controls |
+| `hyprsunset` | Night shift (warm screen), toggled from the notification centre or Super + Shift + N |
 | `libnotify` | `notify-send`, used by game mode |
 | `ttf-jetbrains-mono-nerd` | Bar icons. The CSS uses the **Propo** variant |
 
@@ -277,6 +282,7 @@ It prints nothing if everything is installed.
 | Super + R | Launcher (Fuzzel) |
 | Super + B | Browser (Zen) |
 | Super + N | Notification centre (SwayNC) |
+| Super + Shift + N | Night shift on/off |
 | Super + V | Clipboard history |
 | Super + Shift + V | Clear clipboard history (if you added the bind) |
 | Super + Shift + S | Region screenshot to the clipboard |
@@ -372,6 +378,18 @@ Notes:
 | Ghostty | ✓ | | Opacity, blur |
 | SwayNC | ✓ | ✓ | Border width |
 | Neovim | ✓ (via Ghostty) | | |
+
+## Notification centre
+
+Super + N (or the bell in Waybar) slides out SwayNC's control centre:
+
+- **Quick toggles:** night shift, game mode, Do not disturb and Wi-Fi. They light up in your theme's accent colours when on.
+- **Shortcuts:** screenshot, theme picker, wallpaper picker and power menu.
+- **Volume:** a master slider, plus per-app volumes.
+- **Media:** the player card for whatever's playing. It hides itself when nothing is.
+- **Notifications:** the history, with a Clear all button.
+
+The toggles are small scripts in `hypr/scripts/`, so you can run them from a terminal too (`nightshift.sh`, `nightshift.sh status`). Night shift's warmth is the `TEMP` value at the top of `nightshift.sh`.
 
 ## Game mode
 

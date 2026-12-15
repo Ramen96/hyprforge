@@ -6,13 +6,11 @@
   "control-center-layer": "top",
   "layer-shell": true,
   "cssPriority": "user",
-
   "control-center-margin-top": 10,
   "control-center-margin-bottom": 10,
   "control-center-margin-right": 10,
-  "control-center-width": 420,
+  "control-center-width": 440,
   "notification-window-width": 400,
-
   "timeout": 5,
   "timeout-low": 3,
   "timeout-critical": 0,
@@ -22,19 +20,74 @@
   "transition-time": 200,
   "hide-on-clear": false,
   "hide-on-action": true,
-
-  "widgets": ["title", "dnd", "mpris", "notifications"],
+  "widgets": [
+    "title",
+    "buttons-grid",
+    "volume",
+    "mpris",
+    "notifications"
+  ],
   "widget-config": {
     "title": {
       "text": "Notifications",
       "clear-all-button": true,
       "button-text": "Clear all"
     },
-    "dnd": {
-      "text": "Do not disturb"
+    "buttons-grid": {
+      "buttons-per-row": 4,
+      "actions": [
+        {
+          "label": "\uf186",
+          "type": "toggle",
+          "command": "~/.config/hypr/scripts/nightshift.sh",
+          "update-command": "~/.config/hypr/scripts/nightshift.sh status"
+        },
+        {
+          "label": "\uf11b",
+          "type": "toggle",
+          "command": "~/.config/hypr/scripts/gamemode-toggle.sh",
+          "update-command": "~/.config/hypr/scripts/gamemode-toggle.sh status"
+        },
+        {
+          "label": "\uf1f6",
+          "type": "toggle",
+          "command": "~/.config/hypr/scripts/dnd-toggle.sh",
+          "update-command": "~/.config/hypr/scripts/dnd-toggle.sh status"
+        },
+        {
+          "label": "\uf1eb",
+          "type": "toggle",
+          "command": "~/.config/hypr/scripts/wifi-toggle.sh",
+          "update-command": "~/.config/hypr/scripts/wifi-toggle.sh status"
+        },
+        {
+          "label": "\uf030",
+          "command": "sh -c 'swaync-client -cp; sleep 0.4; hyprshot -m region --clipboard-only'"
+        },
+        {
+          "label": "\uf53f",
+          "command": "sh -c 'swaync-client -cp; ghostty --class=com.hyprforge.themepicker -e ~/.config/hypr/scripts/themepicker.sh'"
+        },
+        {
+          "label": "\uf03e",
+          "command": "sh -c 'swaync-client -cp; ghostty --class=com.hyprforge.wallpicker -e ~/.config/hypr/scripts/wallpicker.sh'"
+        },
+        {
+          "label": "\uf011",
+          "command": "sh -c 'swaync-client -cp; ~/.config/hypr/scripts/powermenu.sh'"
+        }
+      ]
+    },
+    "volume": {
+      "label": "\uf028",
+      "show-per-app": true,
+      "show-per-app-icon": true,
+      "show-per-app-label": false,
+      "expand-per-app": false
     },
     "mpris": {
-      "image-size": 64
+      "show-album-art": "always",
+      "autohide": true
     }
   }
 }

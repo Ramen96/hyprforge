@@ -47,10 +47,21 @@ local function apply()
     end
 end
 
+-- Records the state for the SwayNC toggle (scripts/gamemode-toggle.sh reads it)
+local state_file = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/hyprforge-gamemode"
+local function save_state()
+    local f = io.open(state_file, "w")
+    if f then
+        f:write(on and "true" or "false")
+        f:close()
+    end
+end
+
 local function set(state, why)
     if on == state then return end
     on = state
     apply()
+    save_state()
     hl.dispatch(hl.dsp.exec_cmd(
         "notify-send 'Game mode' '" .. (on and "On" or "Off") .. " (" .. why .. ")'"
     ))
@@ -109,8 +120,23 @@ end)
 -----------------------------
 ---- MANUAL TOGGLE ----------
 -----------------------------
-hl.bind(mainMod .. " + SHIFT + G", function()
+local function manual_set(state)
     auto = false
     manual = game_running() -- only "sticks" while a game is open
-    set(not on, "manual")
+    set(state, "manual")
+end
+
+hl.bind(mainMod .. " + SHIFT + G", function()
+    manual_set(not on)
 end)
+
+-- For scripts (the SwayNC toggle): hyprctl dispatch 'HyprforgeGameMode(true)'
+-- Pass true/false to set it, or nothing to flip it. Returns a harmless dispatcher,
+-- because hyprctl dispatch expects one.
+function HyprforgeGameMode(state)
+    if state == nil then state = not on end
+    manual_set(state)
+    return hl.dsp.exec_cmd("true")
+end
+
+save_state() -- a reload resets game mode to off, so the file must say so too

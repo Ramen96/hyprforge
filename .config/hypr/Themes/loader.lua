@@ -216,9 +216,14 @@ if nc then
 	for k, v in pairs(c) do
 		nc:write(("@define-color %s %s;\n"):format(k, v))
 	end
-	nc:write(("\n.notification, .control-center, .widget-title > button, .widget-dnd,\n"))
-	nc:write((".notification-default-action, .close-button { border-radius: %dpx; }\n"):format(r))
-	nc:write((".notification, .control-center { border-width: %dpx; }\n"):format(h.border_size))
+	local rounded = table.concat({
+		".notification", ".control-center", ".notification-default-action",
+		".close-button", ".notification-action", ".widget-title > button",
+		".widget-buttons-grid button", ".widget-volume", ".widget-mpris-player",
+		".widget-mpris button", ".control-center-list-placeholder",
+	}, ",\n")
+	nc:write(("\n%s {\n    border-radius: %dpx;\n}\n"):format(rounded, r))
+	nc:write((".notification, .control-center {\n    border-width: %dpx;\n}\n"):format(h.border_size))
 	nc:close()
 end
 -- Only reload if SwayNC is running: at login it may not be up yet, and waiting on it
