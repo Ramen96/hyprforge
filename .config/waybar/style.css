@@ -29,6 +29,7 @@ tooltip label {
 #upower,
 #backlight,
 #tray,
+#custom-notification,
 #custom-power {
     background: @surface;
     color: @fg;

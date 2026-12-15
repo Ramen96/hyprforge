@@ -16,6 +16,7 @@
         "power-profiles-daemon",
         "upower",
         "backlight",
+        "custom/notification",
         "tray",
         "custom/power"
     ],
@@ -27,23 +28,23 @@
     },
 
     "clock": {
-        "format": "<span size='x-large'>\uf017</span>  {:%a %b %d   %I:%M %p}",
+        "format": "<span size='x-large'></span>  {:%a %b %d   %I:%M %p}",
         "tooltip-format": "<tt><small>{calendar}</small></tt>"
     },
 
     "network": {
-        "format-ethernet": "<span size='x-large'>\udb80\ude00</span>",
-        "format-wifi": "<span size='x-large'>\uf1eb</span>  {essid} {signalStrength}%",
-        "format-linked": "<span size='x-large'>\uf071</span>  {ifname} (no IP)",
-        "format-disconnected": "<span size='x-large'>\uf071</span>  offline",
+        "format-ethernet": "<span size='x-large'>󰈀</span>",
+        "format-wifi": "<span size='x-large'></span>  {essid} {signalStrength}%",
+        "format-linked": "<span size='x-large'></span>  {ifname} (no IP)",
+        "format-disconnected": "<span size='x-large'></span>  offline",
         "tooltip-format": "{ifname}: {ipaddr}/{cidr} via {gwaddr}"
     },
 
     "pulseaudio": {
         "format": "<span size='x-large'>{icon}</span>",
-        "format-muted": "<span size='x-large'>\udb81\udd81</span>",
+        "format-muted": "<span size='x-large'>󰖁</span>",
         "format-icons": {
-            "default": ["\udb81\udd7f", "\udb81\udd80", "\udb81\udd7e"]
+            "default": ["󰕿", "󰖀", "󰕾"]
         },
         "max-volume": 100,
         "tooltip-format": "{volume}%",
@@ -51,13 +52,13 @@
     },
 
     "cpu": {
-        "format": "<span size='x-large'>\uf2db</span>  {usage}%",
+        "format": "<span size='x-large'></span>  {usage}%",
         "interval": 3,
         "tooltip": false
     },
 
     "memory": {
-        "format": "<span size='x-large'>\udb80\udf5b</span>  {percentage}%",
+        "format": "<span size='x-large'>󰍛</span>  {percentage}%",
         "interval": 5,
         "tooltip-format": "{used:0.1f} / {total:0.1f} GiB"
     },
@@ -65,24 +66,40 @@
     "power-profiles-daemon": {
         "format": "<span size='x-large'>{icon}</span>",
         "format-icons": {
-            "default": "\uf24e",
-            "performance": "\uf135",
-            "balanced": "\uf24e",
-            "power-saver": "\uf06c"
+            "default": "",
+            "performance": "",
+            "balanced": "",
+            "power-saver": ""
         },
         "tooltip-format": "Power profile: {profile}"
     },
 
     "upower": {
-        "format": "<span size='x-large'>\uf242</span>  {percentage}",
+        "format": "<span size='x-large'></span>  {percentage}",
         "show-icon": false,
         "hide-if-empty": true
     },
 
     "backlight": {
         "format": "<span size='x-large'>{icon}</span>",
-        "format-icons": ["\udb80\udcde", "\udb80\udcdf", "\udb80\udce0"],
+        "format-icons": ["󰃞", "󰃟", "󰃠"],
         "tooltip-format": "Brightness {percent}%"
+    },
+
+    // SwayNC: left-click opens the notification centre, right-click toggles Do not disturb
+    "custom/notification": {
+        "format": "<span size='x-large'>{icon}</span>",
+        "format-icons": {
+            "notification": "",
+            "none": "",
+            "dnd-notification": "",
+            "dnd-none": ""
+        },
+        "return-type": "json",
+        "exec": "swaync-client -swb",
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw",
+        "escape": true
     },
 
     "tray": {
@@ -90,7 +107,7 @@
     },
 
     "custom/power": {
-        "format": "<span size='x-large'>\uf011</span>",
+        "format": "<span size='x-large'></span>",
         "tooltip": false,
         "on-click": "~/.config/hypr/scripts/powermenu.sh"
     }

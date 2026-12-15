@@ -1,0 +1,133 @@
+/* SwayNC style for hyprforge.
+ * Colours and rounding come from theme.css, which Themes/loader.lua generates
+ * from the active theme. Edit layout and spacing here; edit colours in the theme JSON.
+ * (@import has to come before every other rule.) */
+@import "theme.css";
+
+* {
+    font-family: "JetBrainsMono Nerd Font Propo", sans-serif;
+    font-size: 13px;
+}
+
+/* ---------- Popups ---------- */
+.floating-notifications,
+.blank-window {
+    background: transparent;
+}
+
+.notification-row {
+    outline: none;
+    background: transparent;
+}
+
+.notification {
+    background: @surface;
+    color: @fg;
+    border-style: solid;
+    border-color: @accent;
+    margin: 6px;
+    padding: 0;
+    box-shadow: none;
+}
+
+.notification.critical {
+    border-color: @error;
+}
+
+.notification-content {
+    padding: 10px;
+    background: transparent;
+}
+
+.notification-default-action {
+    background: transparent;
+    color: @fg;
+}
+.notification-default-action:hover {
+    background: @overlay;
+}
+
+.summary {
+    color: @fg;
+    font-weight: bold;
+}
+.body {
+    color: @muted;
+}
+.time {
+    color: @muted;
+    font-size: 11px;
+}
+
+.close-button {
+    background: @overlay;
+    color: @fg;
+    margin: 6px;
+    min-width: 22px;
+    min-height: 22px;
+}
+.close-button:hover {
+    background: @error;
+    color: @bg;
+}
+
+.notification-action {
+    background: @overlay;
+    color: @fg;
+    border: none;
+}
+.notification-action:hover {
+    background: @accent;
+    color: @bg;
+}
+
+/* ---------- Control centre ---------- */
+.control-center {
+    background: @bg;
+    color: @fg;
+    border-style: solid;
+    border-color: @accent;
+    padding: 6px;
+}
+
+.control-center-list,
+.control-center-list-placeholder {
+    background: transparent;
+    color: @muted;
+}
+
+.widget-title {
+    color: @accent;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 8px;
+}
+.widget-title > button {
+    background: @overlay;
+    color: @fg;
+    border: none;
+    padding: 4px 10px;
+}
+.widget-title > button:hover {
+    background: @error;
+    color: @bg;
+}
+
+.widget-dnd {
+    color: @fg;
+    margin: 8px;
+}
+.widget-dnd > switch {
+    background: @overlay;
+}
+.widget-dnd > switch:checked {
+    background: @accent2;
+}
+
+.widget-mpris {
+    margin: 6px;
+}
+.widget-mpris-player {
+    background: @surface;
+    padding: 8px;
+}

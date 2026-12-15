@@ -3,6 +3,7 @@ local mainMod = "SUPER"
 
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(app.fileManager))
 hl.bind(mainMod .. " + F", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"))
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(app.menu))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu | wl-copy"))

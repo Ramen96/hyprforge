@@ -207,21 +207,22 @@ os.execute("pkill -USR2 ghostty")
 -- Ghostty time to finish reloading first; the trailing & keeps Hyprland from waiting on it.
 os.execute("(sleep 0.3; pkill -USR1 -x nvim) &")
 
--- Mako: notifications
-os.execute("mkdir -p " .. home .. "/.config/mako")
-local mk = io.open(home .. "/.config/mako/config", "w")
-if mk then
-	mk:write(banner("hash"))
-	mk:write(("background-color=%s\n"):format(c.surface))
-	mk:write(("text-color=%s\n"):format(c.fg))
-	mk:write(("border-color=%s\n"):format(c.accent))
-	mk:write(("progress-color=over %s\n"):format(c.overlay))
-	mk:write(("border-size=%d\n"):format(h.border_size))
-	mk:write(("border-radius=%d\n"):format(r))
-	mk:write("default-timeout=5000\n")
-	mk:write(("\n[urgency=high]\nborder-color=%s\n"):format(c.error))
-	mk:close()
+-- SwayNC: notifications + control centre
+-- Writes theme.css (colours + rounding). The hand-written style.css imports it.
+os.execute("mkdir -p " .. home .. "/.config/swaync")
+local nc = io.open(home .. "/.config/swaync/theme.css", "w")
+if nc then
+	nc:write(banner("css"))
+	for k, v in pairs(c) do
+		nc:write(("@define-color %s %s;\n"):format(k, v))
+	end
+	nc:write(("\n.notification, .control-center, .widget-title > button, .widget-dnd,\n"))
+	nc:write((".notification-default-action, .close-button { border-radius: %dpx; }\n"):format(r))
+	nc:write((".notification, .control-center { border-width: %dpx; }\n"):format(h.border_size))
+	nc:close()
 end
-os.execute("pgrep -x mako >/dev/null && makoctl reload")
+-- Only reload if SwayNC is running: at login it may not be up yet, and waiting on it
+-- would hold up Hyprland's startup (the same trap Mako had).
+os.execute("pgrep -x swaync >/dev/null && swaync-client -rs >/dev/null 2>&1 &")
 
 return theme
