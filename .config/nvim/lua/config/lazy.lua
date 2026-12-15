@@ -20,7 +20,8 @@ require("lazy").setup({
       "LazyVim/LazyVim",
       import = "lazyvim.plugins",
       opts = {
-        colorscheme = "tokyonight",
+        -- Colours come from the terminal (colors/ghostty.lua, lua/plugins/colorscheme.lua)
+        colorscheme = "ghostty",
       },
     },
     -- 1. LANGUAGES
@@ -32,21 +33,6 @@ require("lazy").setup({
     { import = "lazyvim.plugins.extras.lang.tailwind" },
     { import = "lazyvim.plugins.extras.lang.angular" },
     { import = "lazyvim.plugins.extras.lang.docker" },
-    -- 2. Themes
-    { "catppuccin/nvim", name = "catppuccin", priority = 1000 },
-    { "rebelot/kanagawa.nvim", name = "kanagawa", priority = 1000 },
-    { "folke/tokyonight.nvim", name = "tokyonight", priority = 1000 },
-    { "rose-pine/neovim", name = "rose-pine", priority = 1000 },
-    { "sainnhe/gruvbox-material", name = "gruvbox-material", priority = 1000 },
-    { "EdenEast/nightfox.nvim", name = "nightfox", priority = 1000 },
-    { "shaunsingh/nord.nvim", name = "nord", priority = 1000 },
-    { "Shatur/neovim-ayu", name = "ayu", priority = 1000 },
-    { "sainnhe/everforest", name = "everforest", priority = 1000 },
-    { "olimorris/onedarkpro.nvim", name = "onedark", priority = 1000 },
-    { "savq/melange-nvim", name = "melange", priority = 1000 },
-    { "mcchrish/zenbones.nvim", name = "zenbones", dependencies = { "rktjmp/lush.nvim" }, priority = 1000 },
-    { "thesimonho/kanagawa-paper.nvim", name = "kanagawa-paper", priority = 1000 },
-    { "webhooked/kanso.nvim", name = "kanso", priority = 1000 },
     -- AI (keymaps adjusted in lua/plugins/ai.lua)
     { import = "lazyvim.plugins.extras.ai.claudecode" },
     { import = "lazyvim.plugins.extras.ai.avante" },
@@ -54,12 +40,7 @@ require("lazy").setup({
     -- { import = "lazyvim.plugins.extras.linting.cspell" },
     { import = "lazyvim.plugins.extras.editor.aerial" },
     { import = "lazyvim.plugins.extras.editor.outline" },
-    -- 4. AUTO TAG
-    {
-      "windwp/nvim-ts-autotag",
-      event = { "BufReadPre", "BufNewFile" },
-      opts = {},
-    },
+    -- (nvim-ts-autotag is configured in lua/plugins/autotag.lua)
     -- import/override with your plugins
     { import = "plugins" },
   },
@@ -67,7 +48,7 @@ require("lazy").setup({
     lazy = false,
     version = false,
   },
-  install = { colorscheme = { "tokyonight", "habamax" } },
+  install = { colorscheme = { "ghostty", "habamax" } },
   checker = {
     enabled = true,
     notify = false,
