@@ -1,4 +1,41 @@
 local json = require("dkjson")
+local home = os.getenv("HOME")
+
+---------------------------------------------------------------
+-- Big DO NOT EDIT banner for every file this loader generates
+---------------------------------------------------------------
+local BANNER = {
+	"!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
+	"!!  GENERATED FILE - DO NOT EDIT                          !!",
+	"!!                                                        !!",
+	"!!  This file is rewritten by ~/.config/hypr/Themes/      !!",
+	"!!  loader.lua every time Hyprland reloads. Anything you  !!",
+	"!!  change here WILL be lost.                             !!",
+	"!!                                                        !!",
+	"!!  To change colours, rounding, opacity and so on:       !!",
+	"!!    - edit a theme JSON in ~/.config/hypr/Themes/       !!",
+	"!!    - or copy one, rename it, and make a new theme      !!",
+	"!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
+}
+
+-- style: "css" (/* */), "jsonc" (//) or "hash" (#)
+local function banner(style)
+	local out = {}
+	if style == "css" then
+		table.insert(out, "/*")
+		for _, l in ipairs(BANNER) do
+			table.insert(out, " * " .. l)
+		end
+		table.insert(out, " */")
+	else
+		local mark = (style == "jsonc") and "// " or "# "
+		for _, l in ipairs(BANNER) do
+			table.insert(out, mark .. l)
+		end
+	end
+	return table.concat(out, "\n") .. "\n\n"
+end
+
 local dir = os.getenv("HOME") .. "/.config/hypr/Themes/"
 
 -- which theme is active
@@ -44,15 +81,15 @@ hl.config({
 })
 
 -- write Waybar colours
-local css = io.open(os.getenv("HOME") .. "/.config/waybar/colors.css", "w")
+local css = io.open(home .. "/.config/waybar/colors.css", "w")
 if css then
+	css:write(banner("css"))
 	for k, v in pairs(c) do
 		css:write(("@define-color %s %s;\n"):format(k, v))
 	end
 	css:close()
 end
 
-local home = os.getenv("HOME")
 local r = h.rounding
 
 -- Waybar: layout + shape
@@ -62,6 +99,7 @@ local gap = floating and h.gaps_out or 0
 
 local layout = io.open(home .. "/.config/waybar/layout.jsonc", "w")
 if layout then
+	layout:write(banner("jsonc"))
 	layout:write(([[{
     "height": %d,
     "margin-top": %d,
@@ -74,6 +112,7 @@ end
 
 local shape = io.open(home .. "/.config/waybar/shape.css", "w")
 if shape then
+	shape:write(banner("css"))
 	shape:write(("* { border-radius: %dpx; }\n"):format(r))
 	if floating then
 		shape:write("window#waybar { background: transparent; border-radius: 0; }\n")
@@ -93,6 +132,7 @@ local function fz(hex)
 end
 local fzl = io.open(home .. "/.config/fuzzel/theme.ini", "w")
 if fzl then
+	fzl:write(banner("hash"))
 	fzl:write("[colors]\n")
 	fzl:write("background=" .. fz(c.bg) .. "\n")
 	fzl:write("text=" .. fz(c.fg) .. "\n")
@@ -111,6 +151,7 @@ local function rgb(hex)
 end
 local hl_lock = io.open(home .. "/.config/hypr/hyprlock-theme.conf", "w")
 if hl_lock then
+	hl_lock:write(banner("hash"))
 	for k, v in pairs(c) do
 		hl_lock:write(("$%s = %s\n"):format(k, rgb(v)))
 		hl_lock:write(("$%s_hex = %s\n"):format(k, v:sub(2)))
@@ -143,6 +184,7 @@ local ansi = theme.terminal
 	}
 local gt = io.open(home .. "/.config/ghostty/theme.conf", "w")
 if gt then
+	gt:write(banner("hash"))
 	gt:write("background = " .. c.bg .. "\n")
 	gt:write("foreground = " .. c.fg .. "\n")
 	local g = theme.ghostty or {}
@@ -165,6 +207,7 @@ os.execute("pkill -USR2 ghostty")
 os.execute("mkdir -p " .. home .. "/.config/mako")
 local mk = io.open(home .. "/.config/mako/config", "w")
 if mk then
+	mk:write(banner("hash"))
 	mk:write(("background-color=%s\n"):format(c.surface))
 	mk:write(("text-color=%s\n"):format(c.fg))
 	mk:write(("border-color=%s\n"):format(c.accent))
