@@ -69,7 +69,7 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 
 Each config area is a folder with a `settings.lua` as its main file, which `hyprland.lua` requires. Lua `local`s don't carry across files, so **any file that uses `app.*` needs its own `local app = require("Default_Apps.app")`**. A "nil value" error usually means that line is missing.
 
-Files marked **GENERATED** are rewritten every time Hyprland reloads. Don't edit them by hand, because your changes will be overwritten. They're all in `.gitignore`.
+Files marked **GENERATED** are rewritten every time Hyprland reloads, and each one starts with a big DO NOT EDIT banner. Don't edit them by hand, because your changes will be overwritten. Change a theme in `Themes/*.json` instead. They're all in `.gitignore`.
 
 ## Dependencies
 
@@ -248,12 +248,14 @@ It prints nothing if everything is installed.
 |---|---|
 | Super + Return | Terminal (Ghostty) |
 | Super + R | Launcher (Fuzzel) |
+| Super + B | Browser (Zen) |
 | Super + V | Clipboard history |
+| Super + Shift + V | Clear clipboard history (if you added the bind) |
 | Super + Shift + S | Region screenshot to the clipboard |
 | Super + Escape | Power menu |
 | Ctrl + Alt + Q | Lock screen |
 | Super + Shift + T | Theme picker (arrows preview live, Enter keeps, Esc reverts) |
-| Super + Shift + G | Toggle game mode |
+| Super + Shift + G | Toggle game mode (also switches on automatically for Proton games) |
 | Super + W | Wallpaper picker (arrows preview live, Enter keeps, Esc reverts) |
 | Super + H / J / K / L | Move focus left / down / up / right |
 | Super + F | Toggle floating |
@@ -342,7 +344,11 @@ Notes:
 
 ## Game mode
 
-Super + Shift + G turns off animations, blur, shadows, gaps and rounding, and sets a 1px border. Press it again to restore the active theme's values. Mako shows a notification for each switch. A Hyprland reload, which includes switching themes, resets game mode to off.
+Turns off animations, blur, shadows, gaps and rounding, and sets a 1px border. Mako shows a notification each time it switches.
+
+- **Automatic:** it switches on when a Proton game window opens (window class `steam_app_<id>`) and off again when the last one closes. For native Linux games, add their class to `EXTRA_GAMES` in `Game_mode/settings.lua`.
+- **Manual:** Super + Shift + G toggles it. A manual toggle takes over until every game is closed, so automatic mode never fights you.
+- A config reload, including a theme switch, re-enables it if a game is still running.
 
 ## Troubleshooting
 
