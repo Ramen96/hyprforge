@@ -43,7 +43,7 @@
           "update-command": "~/.config/hypr/scripts/nightshift.sh status"
         },
         {
-          "label": "\uf11b",
+          "label": "\udb80\ude97",
           "type": "toggle",
           "command": "~/.config/hypr/scripts/gamemode-toggle.sh",
           "update-command": "~/.config/hypr/scripts/gamemode-toggle.sh status"
@@ -60,7 +60,7 @@
           "command": "sh -c 'swaync-client -cp; sleep 0.4; hyprshot -m region --clipboard-only'"
         },
         {
-          "label": "\uf53f",
+          "label": "\udb80\udfd8",
           "command": "sh -c 'swaync-client -cp; ghostty --class=com.hyprforge.themepicker -e ~/.config/hypr/scripts/themepicker.sh'"
         },
         {

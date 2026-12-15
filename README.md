@@ -391,6 +391,18 @@ Super + N (or the bell in Waybar) slides out SwayNC's control centre:
 
 The toggles are small scripts in `hypr/scripts/`, so you can run them from a terminal too (`nightshift.sh`, `nightshift.sh status`). Night shift's warmth is the `TEMP` value at the top of `nightshift.sh`.
 
+Notifications from the same app stack into an expandable group, with the app name as an accent-coloured header.
+
+**Sending your own notifications:** give them an app name and an icon, or SwayNC falls back to a grey "missing image" box:
+
+```fish
+notify-send -a "My script" -i dialog-information-symbolic "Title" "Body"
+```
+
+Icons ending in `-symbolic` (from the Breeze theme) are flat outlines that SwayNC tints in the theme's accent colour, which matches the rest of the desktop. Game mode uses `input-gaming-symbolic`.
+
+**Sizing:** the quick-toggle icons are set by the two `font-size` lines under `.widget-buttons-grid` in `swaync/style.css`. Reload the styling with `swaync-client -rs`.
+
 ## Game mode
 
 Turns off animations, blur, shadows, gaps and rounding, and sets a 1px border. A notification pops up each time it switches.
@@ -409,6 +421,8 @@ Turns off animations, blur, shadows, gaps and rounding, and sets a 1px border. A
 | Theme file not found | Folder and file names are case-sensitive (`Themes`, `Default.json`) |
 | Waybar didn't update | `pkill -USR2 waybar` |
 | Notifications look unstyled | `swaync-client -rs` reloads SwayNC's CSS |
+| Grey box with "!" on a notification | The sender gave no icon. Add `-a` and `-i` to its `notify-send` |
+| A panel icon shows as a strange symbol | That glyph isn't in your Nerd Font. Check the code against Nerd Fonts' `glyphnames.json` |
 | Ghostty didn't update | `pkill -USR2 ghostty`, or Ctrl + Shift + comma |
 | Power menu does nothing | `hyprshutdown` isn't installed |
 | Icons show as boxes | Install a Nerd Font. The bar uses `JetBrainsMono Nerd Font Propo` |

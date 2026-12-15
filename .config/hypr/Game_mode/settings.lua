@@ -62,8 +62,12 @@ local function set(state, why)
     on = state
     apply()
     save_state()
+    -- -a sets the app name (the group header in SwayNC), -i a real icon from the
+    -- icon theme. The -symbolic version is a flat outline that SwayNC tints with
+    -- the theme's accent colour, instead of Breeze's full-colour icon.
     hl.dispatch(hl.dsp.exec_cmd(
-        "notify-send 'Game mode' '" .. (on and "On" or "Off") .. " (" .. why .. ")'"
+        "notify-send -a 'Game mode' -i input-gaming-symbolic 'Game mode' '"
+            .. (on and "On" or "Off") .. " (" .. why .. ")'"
     ))
 end
 
