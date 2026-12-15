@@ -62,9 +62,10 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 ├── fuzzel/
 │   ├── fuzzel.ini                    # Includes theme.ini
 │   └── theme.ini                     # GENERATED
-└── ghostty/
-    ├── config.ghostty                # Includes theme.conf
-    └── theme.conf                    # GENERATED
+├── ghostty/
+│   ├── config.ghostty                # Includes theme.conf
+│   └── theme.conf                    # GENERATED
+└── nvim/                             # Neovim (LazyVim), colours follow Ghostty
 ```
 
 Each config area is a folder with a `settings.lua` as its main file, which `hyprland.lua` requires. Lua `local`s don't carry across files, so **any file that uses `app.*` needs its own `local app = require("Default_Apps.app")`**. A "nil value" error usually means that line is missing.
@@ -82,6 +83,7 @@ sudo pacman -S --needed \
   hyprland hyprlock hypridle hyprshot hyprshutdown hyprpolkitagent \
   waybar fuzzel mako libnotify ghostty \
   cliphist wl-clipboard entr jq xorg-xrdb stow fzf \
+  neovim ripgrep fd tree-sitter-cli gcc make unzip nodejs npm python clang cmake imagemagick \
   pipewire pipewire-pulse wireplumber pavucontrol playerctl brightnessctl \
   bluez bluez-utils blueman \
   upower power-profiles-daemon polkit \
@@ -165,6 +167,27 @@ Wallpaper: `paru -S awww chafa`. Wallpapers live in `~/Pictures/Wallpapers` (fal
 | `breeze` | Cursor theme (`breeze_cursors`) and the Qt widget style |
 | `dolphin` | File manager |
 
+### Neovim
+
+The Neovim config (LazyVim) lives in `.config/nvim`. It takes its colours from Ghostty by asking the terminal, so it also works on macOS and over SSH, and it re-checks live whenever the theme loader sends it `SIGUSR1`.
+
+| Package | Used for |
+|---|---|
+| `neovim` (≥ 0.12) | Editor. The Ghostty colour query uses `nvim_ui_send`, which is new in 0.12 |
+| `git`, `curl`, `unzip`, `tar`, `gzip` | lazy.nvim and Mason downloads |
+| `gcc`, `make`, `tree-sitter-cli` | Building treesitter parsers |
+| `ripgrep`, `fd` | Search and file pickers (Snacks) |
+| `lazygit` | Git UI (`<leader>gg`) |
+| `nodejs`, `npm` | Most Mason language servers (TypeScript, CSS, Tailwind, Angular, Pyright, Docker) |
+| `python` | Python extra / Pyright |
+| `clang` | `clangd`, which is set to the system install rather than Mason |
+| `rustup` | Rust extra: `rustup component add rust-analyzer` |
+| `cmake` | CMake extra |
+| `dotnet-sdk` | C# (`roslyn_ls`) |
+| `imagemagick` | Image previews in Neovim (Snacks image). Optional: `ghostscript` for PDFs, `mermaid-cli` for diagrams |
+| `claude-code` CLI | The Claude Code extra and Avante's `claude-code` provider |
+| `wl-clipboard` | System clipboard (`unnamedplus`) on Wayland, already listed above |
+
 ### Wallpaper
 
 | Package | Used for |
@@ -222,7 +245,7 @@ git clone git@github.com:Ramen96/hyprforge.git ~/hyprforge
 
 # Move any existing configs out of the way (stow won't overwrite real folders)
 mkdir -p ~/config-backup
-mv ~/.config/{hypr,waybar,fuzzel,ghostty} ~/config-backup/ 2>/dev/null
+mv ~/.config/{hypr,waybar,fuzzel,ghostty,nvim} ~/config-backup/ 2>/dev/null
 
 cd ~/hyprforge && stow .
 hyprctl reload   # the loader regenerates theme files (git-ignored)

@@ -24,5 +24,23 @@
   },
   "ghostty": {
     "opacity": 1
-  }
+  },
+  "terminal": [
+    "#0c160c",
+    "#ff5f3a",
+    "#39ff6a",
+    "#e8ff3a",
+    "#5fd6a0",
+    "#a8ff5a",
+    "#3affc8",
+    "#9fe09a",
+    "#3f7a3a",
+    "#ff8a6a",
+    "#7aff9a",
+    "#f0ff7a",
+    "#8ae8bf",
+    "#c8ff8a",
+    "#7affdc",
+    "#b8f5b0"
+  ]
 }

@@ -203,6 +203,10 @@ end
 
 os.execute("pkill -USR2 ghostty")
 
+-- Neovim: tell running instances to re-ask Ghostty for its colours. The short delay gives
+-- Ghostty time to finish reloading first; the trailing & keeps Hyprland from waiting on it.
+os.execute("(sleep 0.3; pkill -USR1 -x nvim) &")
+
 -- Mako: notifications
 os.execute("mkdir -p " .. home .. "/.config/mako")
 local mk = io.open(home .. "/.config/mako/config", "w")
