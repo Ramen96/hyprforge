@@ -54,12 +54,7 @@
           "command": "~/.config/hypr/scripts/dnd-toggle.sh",
           "update-command": "~/.config/hypr/scripts/dnd-toggle.sh status"
         },
-        {
-          "label": "\uf1eb",
-          "type": "toggle",
-          "command": "~/.config/hypr/scripts/wifi-toggle.sh",
-          "update-command": "~/.config/hypr/scripts/wifi-toggle.sh status"
-        },
+        {"label": "󰈀", "type": "toggle", "command": "~/.config/hypr/scripts/network-toggle.sh", "update-command": "~/.config/hypr/scripts/network-toggle.sh status"},
         {
           "label": "\uf030",
           "command": "sh -c 'swaync-client -cp; sleep 0.4; hyprshot -m region --clipboard-only'"

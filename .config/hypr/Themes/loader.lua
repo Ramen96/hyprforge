@@ -230,4 +230,8 @@ end
 -- would hold up Hyprland's startup (the same trap Mako had).
 os.execute("pgrep -x swaync >/dev/null && swaync-client -rs >/dev/null 2>&1 &")
 
+-- Network button in the SwayNC panel: show an Ethernet or Wi-Fi icon to match how
+-- this machine is connected (backgrounded so it never holds up a reload)
+os.execute(home .. "/.config/hypr/scripts/network-toggle.sh label >/dev/null 2>&1 &")
+
 return theme

@@ -56,7 +56,7 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 │       ├── nightshift.sh             # Night shift on/off (hyprsunset)
 │       ├── gamemode-toggle.sh        # Game mode from the notification centre
 │       ├── dnd-toggle.sh             # Do not disturb from the notification centre
-│       └── wifi-toggle.sh            # Wi-Fi radio on/off
+│       └── network-toggle.sh         # Networking or Wi-Fi on/off, icon follows the connection
 ├── waybar/
 │   ├── config.jsonc
 │   ├── style.css
@@ -383,7 +383,7 @@ Notes:
 
 Super + N (or the bell in Waybar) slides out SwayNC's control centre:
 
-- **Quick toggles:** night shift, game mode, Do not disturb and Wi-Fi. They light up in your theme's accent colours when on.
+- **Quick toggles:** night shift, game mode, Do not disturb and network. The network button adapts: on Ethernet it shows an Ethernet icon and turns networking on and off, on Wi-Fi it shows a Wi-Fi icon and toggles the Wi-Fi radio. The loader sets the right icon at login and on every reload, so `swaync/config.json` may show that one label changing in `git status`. They light up in your theme's accent colours when on.
 - **Shortcuts:** screenshot, theme picker, wallpaper picker and power menu.
 - **Volume:** a master slider, plus per-app volumes.
 - **Media:** the player card for whatever's playing. It hides itself when nothing is.
