@@ -14,10 +14,72 @@
 --   "accent"     neutral dark greys (Breeze Dark's) with the desktop theme's accent colours
 --   <scheme>     any installed KDE colour scheme, e.g. BreezeDark, BreezeLight
 --
--- Running GTK apps keep their old colours until restarted; Qt apps usually update live.
+-- Live updates:
+--   Qt apps     recolour live (KDE's "palette changed" signal)
+--   GTK3 apps   recolour live through KDE's colorreload module (kde-gtk-config), which
+--               watches gtk-3.0/colors.css; switched on in gtk-3.0/settings.ini, as Plasma does
+--   GTK4 apps   switch dark/light live, but GTK4 reads gtk.css only at startup, so new
+--               colours show the next time the app opens (Nautilus, libadwaita apps)
 
 -- Generated schemes, by menu choice
 local GENERATED = { match = "Hyprforge", accent = "HyprforgeAccent" }
+
+-- KDE's GTK3 module that reloads gtk-3.0/colors.css whenever it changes
+local GTK3_RELOAD = "colorreload-gtk-module"
+local GTK3_RELOAD_SO = "/usr/lib/gtk-3.0/modules/libcolorreload-gtk-module.so"
+
+-- Qt apps reload their palette on this signal (0 = palette changed)
+local QT_NOTIFY = "dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0"
+
+-- Add the reload module to gtk-modules in gtk-3.0/settings.ini, keeping the rest of
+-- the file as it is. GTK3 apps started afterwards pick up new colours live.
+local function enable_gtk3_reload(home)
+	local so = io.open(GTK3_RELOAD_SO)
+	if not so then
+		return -- kde-gtk-config isn't installed
+	end
+	so:close()
+	local path = home .. "/.config/gtk-3.0/settings.ini"
+	local f = io.open(path)
+	local text = f and f:read("a") or ""
+	if f then
+		f:close()
+	end
+	if text:find(GTK3_RELOAD, 1, true) then
+		return -- already on
+	end
+
+	local lines, start = {}, 1
+	while start <= #text do
+		local e = text:find("\n", start, true) or (#text + 1)
+		lines[#lines + 1] = text:sub(start, e - 1)
+		start = e + 1
+	end
+	local header, section, done
+	for i, line in ipairs(lines) do
+		if line:match("^%[") then
+			section = line:match("^%[(.-)%]")
+			if section == "Settings" then header = i end
+		elseif section == "Settings" and line:match("^%s*gtk%-modules%s*=") then
+			local v = line:match("=%s*(.-)%s*$")
+			lines[i] = "gtk-modules=" .. (v == "" and GTK3_RELOAD or v .. ":" .. GTK3_RELOAD)
+			done = true
+		end
+	end
+	if not done then
+		if header then
+			table.insert(lines, header + 1, "gtk-modules=" .. GTK3_RELOAD)
+		else
+			lines[#lines + 1] = "[Settings]"
+			lines[#lines + 1] = "gtk-modules=" .. GTK3_RELOAD
+		end
+	end
+	local w = io.open(path, "w")
+	if w then
+		w:write(table.concat(lines, "\n") .. "\n")
+		w:close()
+	end
+end
 
 ---------------------------------------------------------------
 -- colour helpers
@@ -347,6 +409,7 @@ return function(ctx)
 		end
 		g:close()
 	end
+	enable_gtk3_reload(home) -- after the loop, which makes sure gtk-3.0/ exists
 	local a = lib.out(home .. "/.config/gtk-4.0/hyprforge-adwaita.css")
 	a:write(lib.banner("css"))
 	a:write(ADWAITA_BRIDGE)
@@ -381,6 +444,7 @@ return function(ctx)
 		cmd = "plasma-apply-colorscheme " .. other .. "; plasma-apply-colorscheme " .. scheme_name
 	end
 	if cmd then
-		os.execute("(command -v plasma-apply-colorscheme && { " .. cmd .. "; }) >/dev/null 2>&1 &")
+		-- then tell running Qt apps to reload their palette
+		os.execute("(command -v plasma-apply-colorscheme && { " .. cmd .. "; }; " .. QT_NOTIFY .. ") >/dev/null 2>&1 &")
 	end
 end

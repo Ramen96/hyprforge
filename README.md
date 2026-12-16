@@ -113,7 +113,7 @@ sudo pacman -S --needed \
   bluez bluez-utils blueman \
   upower power-profiles-daemon polkit \
   ttf-jetbrains-mono-nerd \
-  plasma-integration breeze breeze-gtk breeze-icons papirus-icon-theme \
+  plasma-integration breeze breeze-gtk kde-gtk-config breeze-icons papirus-icon-theme \
   nautilus gvfs mission-center
 ```
 
@@ -192,6 +192,7 @@ Wallpaper: `paru -S awww chafa`. Wallpapers live in `~/Pictures/Wallpapers` (fal
 |---|---|
 | `plasma-integration` | KDE styling for Qt apps such as Kate and Okular (`QT_QPA_PLATFORMTHEME=kde`) |
 | `breeze-gtk` | GTK side of the shared Breeze style. Colours come from the `apps` target |
+| `kde-gtk-config` | Its `colorreload-gtk-module` lets running GTK3 apps change colour live |
 | `plasma-workspace` | `plasma-apply-colorscheme`, which applies the app colour scheme for Qt apps (installed with KDE) |
 | `papirus-icon-theme` | App icons (Papirus), with folder colours matched to the theme by the `icons` target |
 | `breeze-icons` | Fallback icons, and the "breeze" choice in the menu |
@@ -266,7 +267,9 @@ Pick it from **Super + Shift + T → Apps**:
 
 Notes:
 
-- Qt apps usually recolour live. **Running GTK apps keep their old colours until restarted.**
+- **What updates live:** Qt apps (Dolphin, Kate) and GTK3 apps change colour as soon as you switch themes. GTK4 and libadwaita apps (Nautilus, Mission Center) switch between dark and light live, but **take new colours the next time they open**. GTK4 reads its `gtk.css` only once, at startup, so there's no way to push colours into a running GTK4 app.
+- GTK3's live updates use KDE's `colorreload-gtk-module` (from `kde-gtk-config`), the same one Plasma uses. The `apps` target adds it to `gtk-modules` in `~/.config/gtk-3.0/settings.ini` and leaves the rest of that file alone. GTK3 apps that were already open when it was added need one restart.
+- Qt apps are told about new colours with KDE's "palette changed" signal, sent after every apply.
 - `kdeglobals` is shared with Plasma, so if you log into a Plasma session, it uses the same app colours.
 - The generated files (`gtk-3.0/colors.css`, `gtk.css`, `gtk-4.0/*`, `~/.local/share/color-schemes/Hyprforge*.colors`) live outside the repo and are rewritten on every apply.
 
@@ -451,7 +454,9 @@ Notes:
 
 ## Wallpaper theme
 
-Pick **Wallpaper** at the top of the theme list (**Super + Shift + T → Theme**) and the whole desktop takes its colours from your wallpaper. While it's the active theme, every wallpaper you keep in the picker (**Super + W**, Enter) rebuilds it, so the desktop follows the picture.
+Pick **Wallpaper** at the top of the theme list (**Super + Shift + T → Theme**) and the whole desktop takes its colours from your wallpaper.
+
+While it's the active theme, the wallpaper picker (**Super + W**) previews the colours too: stop on a wallpaper for a moment and the desktop takes its colours, Enter keeps them, Esc puts the old wallpaper and colours back. Scrolling quickly past wallpapers doesn't rebuild for each one, only for the one you stop on.
 
 `scripts/wallpaper-theme.py` writes `Themes/Wallpaper.json`, an ordinary theme file (git-ignored), and the loader applies it like any other theme. It does one job, image in and theme out, so you can also run it by hand:
 
