@@ -14,7 +14,7 @@ local validate = require("Themes.validate")
 local dir = lib.home .. "/.config/hypr/Themes/"
 
 -- Order matters only for timing: Hyprland first, so the desktop changes first.
-local TARGETS = { "hyprland", "waybar", "fuzzel", "hyprlock", "ghostty", "swaync", "apps", "icons" }
+local TARGETS = { "hyprland", "waybar", "fuzzel", "hyprlock", "ghostty", "swaync", "apps", "icons", "fastfetch" }
 
 -- The active theme. One table refilled in place on every apply, so other files
 -- holding it (game mode) always see the current values.

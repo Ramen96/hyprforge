@@ -57,7 +57,8 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 │   │   │   ├── ghostty.lua           # also nudges Neovim
 │   │   │   ├── swaync.lua
 │   │   │   ├── apps.lua              # GTK + Qt app colours (one shared KDE colour scheme)
-│   │   │   └── icons.lua             # GTK + Qt icon theme, Papirus folders in the accent colour
+│   │   │   ├── icons.lua             # GTK + Qt icon theme, Papirus folders in the accent colour
+│   │   │   └── fastfetch.lua         # Terminal greeting colours
 │   │   ├── current                   # Name of the active theme (plain text)
 │   │   └── *.json                    # One file per theme
 │   └── scripts/
@@ -91,6 +92,9 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 ├── ghostty/
 │   ├── config.ghostty                # Includes theme.conf
 │   └── theme.conf                    # GENERATED
+├── fastfetch/
+│   ├── layout.jsonc                  # The terminal greeting's layout, with colour placeholders
+│   └── config.jsonc                  # GENERATED: the layout in the theme's colours
 └── nvim/                             # Neovim (LazyVim), colours follow Ghostty
 ```
 
@@ -152,6 +156,7 @@ Wallpaper: `paru -S awww chafa`. Wallpapers live in `~/Pictures/Wallpapers` (fal
 | Package | Used for |
 |---|---|
 | `ghostty` | Terminal (Super + Return), themed through `ghostty/theme.conf` |
+| `fastfetch` | The system summary a new terminal shows (CachyOS's fish greeting), in the theme's colours. Installed on CachyOS by default |
 
 ### Clipboard
 
@@ -383,8 +388,9 @@ The Waybar power button opens the same power menu as Super + Escape.
    | `hyprlock.lua` | `hypr/hyprlock-theme.conf` (`$name`, `$name_hex`) | n/a (read on lock) |
    | `ghostty.lua` | `ghostty/theme.conf` (colours, opacity, blur, palette) | Ghostty, then Neovim (`SIGUSR1`) |
    | `swaync.lua` | `swaync/theme.css`, plus the network button icon | SwayNC |
-   | `apps.lua` | KDE colour scheme → `kdeglobals` (Qt), plus GTK3/GTK4 `colors.css` | Qt live, GTK on app restart |
+   | `apps.lua` | KDE colour scheme → `kdeglobals` (Qt), plus GTK3/GTK4 `colors.css` | open apps may need reopening |
    | `icons.lua` | `~/.local/share/icons/Hyprforge` (Papirus + coloured folders), set for GTK and Qt | apps on restart |
+   | `fastfetch.lua` | `fastfetch/config.jsonc`, from `fastfetch/layout.jsonc` | n/a (read when a terminal opens) |
 
 4. Targets only rewrite a file when its contents change, and only reload their app when they did. A target that crashes is reported in a notification, and the other targets still run.
 
@@ -475,6 +481,16 @@ How the colours are picked:
 - Lightness is fixed, so every wallpaper gives a dark theme with the same contrast as the built-in ones.
 
 To change the look of every generated theme (lightness, how colourful, corners, opacity), edit the settings at the top of `wallpaper-theme.py`. Folder icons (`folders: auto`) and the `match` app colours follow it automatically.
+
+## Terminal greeting
+
+CachyOS's fish setup runs `fastfetch` every time a terminal opens. Here it shows the CachyOS logo and two groups, system (OS, kernel, packages, shell, window manager, the active hyprforge theme) and hardware (CPU, graphics card, memory, disk, uptime), all in the theme's colours.
+
+The layout lives in `fastfetch/layout.jsonc`. Colours are written as placeholders (`%accent%`, `%accent2%`, `%fg%`, `%muted%` or any other theme colour), and the `fastfetch` target fills them in on every theme change, writing `fastfetch/config.jsonc`. Edit `layout.jsonc`, then run `hyprctl dispatch 'HyprforgeApplyLook()'` to regenerate it.
+
+Light themes such as Paper keep a dark terminal, so the target checks every colour against the terminal's real background and lightens any that would be too faint to read there.
+
+The graphics card line hides integrated GPUs (`"hideType": "integrated"`), so a desktop with a dedicated card shows just that one.
 
 ## Waybar layouts
 

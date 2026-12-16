@@ -1,0 +1,45 @@
+// hyprforge fastfetch layout: the system summary a new terminal shows.
+//
+// Edit this file, not config.jsonc. The theme loader fills in the colours below
+// (%accent%, %accent2%, %fg%, %muted%, ...) from the active theme and writes
+// config.jsonc, so the fetch changes colour with everything else. Any theme colour
+// works as a placeholder: bg surface overlay fg muted accent accent2 success warning
+// error. Colours too faint for the terminal's background are lightened automatically.
+// Run `hyprctl dispatch 'HyprforgeApplyLook()'` after editing to regenerate it.
+// Options: https://github.com/fastfetch-cli/fastfetch/wiki/Configuration
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "source": "CachyOS_small",
+    "color": { "1": "%accent%", "2": "%accent2%" },
+    "padding": { "top": 1, "left": 2, "right": 4 }
+  },
+  "display": {
+    "separator": "  ",
+    "color": { "keys": "%accent%", "output": "%fg%", "separator": "%muted%" }
+  },
+  "modules": [
+    "break",
+    { "type": "title", "format": "{#%accent%}{user-name}{#%muted%}@{#%accent2%}{host-name}" },
+    { "type": "custom", "format": "{#%muted%}───────────────────────────" },
+
+    // system, in the accent colour
+    { "type": "os",       "key": "{#%muted%}╭─{#%accent%} 󰣇", "format": "{pretty-name}" },
+    { "type": "kernel",   "key": "{#%muted%}├─{#%accent%} ", "format": "{release}" },
+    { "type": "packages", "key": "{#%muted%}├─{#%accent%} 󰏖" },
+    { "type": "shell",    "key": "{#%muted%}├─{#%accent%} " },
+    { "type": "wm",       "key": "{#%muted%}├─{#%accent%} " },
+    { "type": "command",  "key": "{#%muted%}╰─{#%accent%} 󰏘", "format": "{} theme",
+      "text": "cat ~/.config/hypr/Themes/current 2>/dev/null || echo Default" },
+
+    // hardware, in the second accent
+    { "type": "cpu",    "key": "{#%muted%}╭─{#%accent2%} 󰻠", "format": "{name}" },
+    { "type": "gpu",    "key": "{#%muted%}├─{#%accent2%} 󰢮", "hideType": "integrated", "format": "{name}" },
+    { "type": "memory", "key": "{#%muted%}├─{#%accent2%} 󰍛" },
+    { "type": "disk",   "key": "{#%muted%}├─{#%accent2%} 󰋊", "folders": "/", "format": "{size-used} / {size-total} ({size-percentage})" },
+    { "type": "uptime", "key": "{#%muted%}╰─{#%accent2%} 󰅐" },
+
+    "break",
+    { "type": "colors", "symbol": "circle" }
+  ]
+}
