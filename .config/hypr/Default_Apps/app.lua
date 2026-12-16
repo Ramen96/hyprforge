@@ -5,7 +5,7 @@
 -- Set programs that you use
 return {
 	terminal = "ghostty",
-	fileManager = "dolphin",
+	fileManager = "nautilus",
 	menu = "fuzzel",
 	browser = "zen-browser",
 }

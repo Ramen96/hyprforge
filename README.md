@@ -110,7 +110,8 @@ sudo pacman -S --needed \
   bluez bluez-utils blueman \
   upower power-profiles-daemon polkit \
   ttf-jetbrains-mono-nerd \
-  plasma-integration archlinux-xdg-menu breeze breeze-gtk breeze-icons dolphin
+  plasma-integration breeze breeze-gtk breeze-icons papirus-icon-theme \
+  nautilus gvfs mission-center
 ```
 
 If `hyprshutdown` isn't in the repos, get it from the AUR with `paru -S hyprshutdown`.
@@ -186,14 +187,26 @@ Wallpaper: `paru -S awww chafa`. Wallpapers live in `~/Pictures/Wallpapers` (fal
 
 | Package | Used for |
 |---|---|
-| `plasma-integration` | KDE styling for Qt apps such as Dolphin (`QT_QPA_PLATFORMTHEME=kde`) |
-| `archlinux-xdg-menu` | Fixes Dolphin's empty "Open with" menu (`XDG_MENU_PREFIX=arch-`) |
+| `plasma-integration` | KDE styling for Qt apps such as Kate and Okular (`QT_QPA_PLATFORMTHEME=kde`) |
 | `breeze-gtk` | GTK side of the shared Breeze style. Colours come from the `apps` target |
 | `plasma-workspace` | `plasma-apply-colorscheme`, which applies the app colour scheme for Qt apps (installed with KDE) |
 | `papirus-icon-theme` | App icons (Papirus), with folder colours matched to the theme by the `icons` target |
 | `breeze-icons` | Fallback icons, and the "breeze" choice in the menu |
 | `breeze` | Cursor theme (`breeze_cursors`) and the Qt widget style |
-| `dolphin` | File manager |
+
+### File manager and system monitor
+
+| Package | Used for |
+|---|---|
+| `nautilus` | File manager (GNOME Files), opened with Super + E. Set in `Default_Apps/app.lua` |
+| `gvfs` | Trash, mounting drives and network locations in Nautilus |
+| `mission-center` | System monitor: CPU, memory, disks, both GPUs, network and per-app usage |
+
+To make Nautilus open folders from other apps too (a browser's "Show in folder", for example), run this once:
+
+```
+xdg-mime default org.gnome.Nautilus.desktop inode/directory
+```
 
 ### Neovim
 
@@ -227,6 +240,7 @@ The Neovim config (LazyVim) lives in `.config/nvim`. It takes its colours from G
 
 | Package | Used for |
 |---|---|
+| `dolphin`, `archlinux-xdg-menu` | KDE's file manager, if you prefer it. Set `fileManager = "dolphin"` in `Default_Apps/app.lua`. `archlinux-xdg-menu` fixes Dolphin's empty "Open with" menu (`XDG_MENU_PREFIX=arch-`) |
 | `nwg-look` | GUI for changing the GTK theme by hand. Not needed, since autostart sets it |
 | `steam` | Started silently in the tray at login (`steam -silent`) |
 | Shelly | CachyOS update manager in the tray. Enable its "Add Tray to Auto Start" setting |
@@ -235,7 +249,7 @@ The Neovim config (LazyVim) lives in `.config/nvim`. It takes its colours from G
 
 GTK and Qt apps always share **one colour scheme**, so they can't drift apart. Both use the Breeze widget style, and the `apps` target (`Themes/targets/apps.lua`) feeds both from the same KDE colour scheme:
 
-- **Qt** (Dolphin and other KDE apps): the scheme is applied to `~/.config/kdeglobals` with `plasma-apply-colorscheme`, and Qt apps read it through `QT_QPA_PLATFORMTHEME=kde`.
+- **Qt** (Kate, Okular and other KDE apps): the scheme is applied to `~/.config/kdeglobals` with `plasma-apply-colorscheme`, and Qt apps read it through `QT_QPA_PLATFORMTHEME=kde`.
 - **GTK3 and GTK4/libadwaita:** the same scheme is converted into the colour names the Breeze GTK theme reads (`~/.config/gtk-3.0/colors.css`, `~/.config/gtk-4.0/colors.css`), using the same mapping KDE's own `kde-gtk-config` uses inside Plasma. GTK4 also gets a bridge (`hyprforge-adwaita.css`) so libadwaita apps follow it too. The light/dark preference (`color-scheme`) is set to match.
 
 Pick it from **Super + Shift + T → Apps**:
@@ -256,7 +270,7 @@ Notes:
 
 ```lua
 hl.env("QT_QPA_PLATFORMTHEME", "kde")   -- Qt apps read KDE's colour scheme and Breeze style
-hl.env("XDG_MENU_PREFIX", "arch-")      -- Dolphin's "Open with" menu
+hl.env("XDG_MENU_PREFIX", "arch-")      -- Dolphin's "Open with" menu (only needed if you use Dolphin)
 hl.env("XCURSOR_THEME", "breeze_cursors")
 hl.env("XCURSOR_SIZE", "24")
 ```
@@ -277,172 +291,7 @@ hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme 'breeze_curs
 
 Open apps show the new icons after a restart.
 
-To test it, open a GTK app (Bluetooth Manager or Volume Control) and a Qt app (Dolphin), then switch Apps in the menu and reopen the GTK app.
-
-## Install everything
-
-```
-sudo pacman -S --needed \
-  hyprland hyprlock hypridle hyprshot hyprshutdown hyprpolkitagent \
-  waybar fuzzel swaync hyprsunset libnotify ghostty \
-  cliphist wl-clipboard entr jq xorg-xrdb stow fzf \
-  neovim ripgrep fd tree-sitter-cli gcc make unzip nodejs npm python clang cmake imagemagick \
-  pipewire pipewire-pulse wireplumber pavucontrol playerctl brightnessctl \
-  bluez bluez-utils blueman \
-  upower power-profiles-daemon polkit \
-  ttf-jetbrains-mono-nerd \
-  plasma-integration archlinux-xdg-menu breeze breeze-gtk breeze-icons dolphin
-```
-
-If `hyprshutdown` isn't in the repos, get it from the AUR with `paru -S hyprshutdown`.
-
-Wallpaper: `paru -S awww chafa`. Wallpapers live in `~/Pictures/Wallpapers` (falls back to `~/Pictures`). The last pick is saved in `~/.cache/hyprforge/wallpaper` and restored at login.
-
-### Core
-
-| Package | Used for |
-|---|---|
-| `hyprland` (≥ 0.55) | Compositor, with the Lua config |
-| `hyprpolkitagent` + `polkit` | Password prompts for apps that need root, such as the Shelly updater |
-| `hyprlock` | Lock screen (Ctrl + Alt + Q) |
-| `hypridle` | Locks after 30 minutes, screen off after 31, suspend after 60 |
-| `hyprshutdown` | Graceful log out, reboot and shut down in the power menu |
-| `hyprshot` | Screenshots (Super + Shift + S) |
-
-### Bar, launcher and notifications
-
-| Package | Used for |
-|---|---|
-| `waybar` | Status bar |
-| `fuzzel` | App launcher, clipboard picker, power menu, theme picker |
-| `swaync` | Notifications, plus a slide-out notification centre (Super + N, or the bell in Waybar) with quick toggles, volume and media controls |
-| `hyprsunset` | Night shift (warm screen): automatic at sunset/sunrise, or toggled from the notification centre or Super + Shift + N |
-| `curl`, `jq` | Weather in Waybar (from wttr.in, no API key) and sun times for night shift |
-| `pacman-contrib` | `checkupdates` for the Waybar update icon |
-| `shelly` | CachyOS's package manager. The update icon uses it to check and install AUR updates (falls back to paru/yay) |
-| `libnotify` | `notify-send`, used by game mode |
-| `ttf-jetbrains-mono-nerd` | Bar icons. The CSS uses the **Propo** variant |
-
-### Terminal
-
-| Package | Used for |
-|---|---|
-| `ghostty` | Terminal (Super + Return), themed through `ghostty/theme.conf` |
-
-### Clipboard
-
-| Package | Used for |
-|---|---|
-| `wl-clipboard` | `wl-copy` and `wl-paste` |
-| `cliphist` | Clipboard history (Super + V) |
-
-### Audio and media
-
-| Package | Used for |
-|---|---|
-| `pipewire`, `pipewire-pulse`, `wireplumber` | Audio. `wpctl` sets the volume to 100% at login |
-| `pavucontrol` | Mixer, opened by clicking Waybar's volume icon |
-| `playerctl` | Media keys |
-| `brightnessctl` | Brightness keys (laptops) |
-
-### System and hardware
-
-| Package | Used for |
-|---|---|
-| `bluez`, `bluez-utils` | Bluetooth service and `bluetoothctl` |
-| `blueman` | Bluetooth GUI and tray applet |
-| `upower` | Waybar battery module (hides itself on desktops) |
-| `power-profiles-daemon` | Waybar power-profile module |
-
-### Theme system
-
-| Package | Used for |
-|---|---|
-| `entr` | Watches the theme files and reloads Hyprland when you save one |
-| `fzf` | Live theme picker: arrow keys preview each theme, Enter keeps it, Esc reverts |
-| `jq`, `xorg-xrdb` | `scripts/xdpi.sh` sets the XWayland DPI from the monitor's scale at login, so Steam is the right size on any screen |
-| `dkjson.lua` | JSON parser for the loader. **Bundled in this repo**, so there's nothing to install |
-
-### KDE and Qt apps
-
-| Package | Used for |
-|---|---|
-| `plasma-integration` | KDE styling for Qt apps such as Dolphin (`QT_QPA_PLATFORMTHEME=kde`) |
-| `archlinux-xdg-menu` | Fixes Dolphin's empty "Open with" menu (`XDG_MENU_PREFIX=arch-`) |
-| `breeze-gtk` | GTK side of the shared Breeze style. Colours come from the `apps` target |
-| `plasma-workspace` | `plasma-apply-colorscheme`, which applies the app colour scheme for Qt apps (installed with KDE) |
-| `papirus-icon-theme` | App icons (Papirus), with folder colours matched to the theme by the `icons` target |
-| `breeze-icons` | Fallback icons, and the "breeze" choice in the menu |
-| `breeze` | Cursor theme (`breeze_cursors`) and the Qt widget style |
-| `dolphin` | File manager |
-
-### Neovim
-
-The Neovim config (LazyVim) lives in `.config/nvim`. It takes its colours from Ghostty by asking the terminal, so it also works on macOS and over SSH, and it re-checks live whenever the theme loader sends it `SIGUSR1`.
-
-| Package | Used for |
-|---|---|
-| `neovim` (≥ 0.12) | Editor. The Ghostty colour query uses `nvim_ui_send`, which is new in 0.12 |
-| `git`, `curl`, `unzip`, `tar`, `gzip` | lazy.nvim and Mason downloads |
-| `gcc`, `make`, `tree-sitter-cli` | Building treesitter parsers |
-| `ripgrep`, `fd` | Search and file pickers (Snacks) |
-| `lazygit` | Git UI (`<leader>gg`) |
-| `nodejs`, `npm` | Most Mason language servers (TypeScript, CSS, Tailwind, Angular, Pyright, Docker) |
-| `python` | Python extra / Pyright |
-| `clang` | `clangd`, which is set to the system install rather than Mason |
-| `rustup` | Rust extra: `rustup component add rust-analyzer` |
-| `cmake` | CMake extra |
-| `dotnet-sdk` | C# (`roslyn_ls`) |
-| `imagemagick` | Image previews in Neovim (Snacks image). Optional: `ghostscript` for PDFs, `mermaid-cli` for diagrams |
-| `claude-code` CLI | The Claude Code extra and Avante's `claude-code` provider |
-| `wl-clipboard` | System clipboard (`unnamedplus`) on Wayland, already listed above |
-
-### Wallpaper
-
-| Package | Used for |
-|---|---|
-| `awww` | Wallpaper daemon with animated transitions (successor to swww) |
-| `chafa` | Image previews in the wallpaper picker (Super + W), an fzf picker in Ghostty |
-
-### Optional
-
-| Package | Used for |
-|---|---|
-| `nwg-look` | GUI for changing the GTK theme by hand. Not needed, since autostart sets it |
-| `steam` | Started silently in the tray at login (`steam -silent`) |
-| Shelly | CachyOS update manager in the tray. Enable its "Add Tray to Auto Start" setting |
-
-## App theming (GTK, Qt and cursor)
-
-The JSON themes cover the desktop itself. Regular apps use KDE's **Breeze** look instead, so they match whether you log in to Plasma or Hyprland.
-
-**Env file:**
-
-```lua
-hl.env("QT_QPA_PLATFORMTHEME", "kde")   -- Qt apps (Dolphin etc.) use the KDE theme
-hl.env("XDG_MENU_PREFIX", "arch-")      -- Dolphin's "Open with" menu
-hl.env("XCURSOR_THEME", "breeze_cursors")
-hl.env("XCURSOR_SIZE", "24")
-```
-
-**Autostart:**
-
-```lua
-hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme 'Breeze'")
-hl.exec_cmd("gsettings set org.gnome.desktop.interface icon-theme 'breeze'")
-hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme 'breeze_cursors'")
-hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'")
-```
-
-The GTK theme is named `Breeze`, not `Breeze-Dark`, because Breeze GTK takes its light or dark colours from the KDE colour scheme. Change these names if you switch KDE themes. You can see what KDE is currently using with:
-
-```
-grep -E "theme-name|icon-theme" ~/.config/gtk-3.0/settings.ini
-```
-
-**On a machine without Plasma** (a fresh laptop install, say), there's no KDE colour scheme for Breeze to read, so apps come out in the light theme. Either install `plasma-desktop` and log in to Plasma once to set your colours, or set the GTK theme to `'Breeze-Dark'` directly in autostart. Qt apps will still use the light scheme until a KDE colour scheme exists in `~/.config/kdeglobals`.
-
-To test it, open a GTK app (Bluetooth Manager or Volume Control) and a Qt app (Dolphin). Both should look like Plasma.
+To test it, open a GTK app (Nautilus or Mission Center) and a Qt app (Kate), then switch Apps in the menu and reopen the GTK app.
 
 ## Install
 
@@ -481,6 +330,7 @@ It prints nothing if everything is installed.
 | Super + Return | Terminal (Ghostty) |
 | Super + R | Launcher (Fuzzel) |
 | Super + B | Browser (Zen) |
+| Super + E | File manager (Nautilus) |
 | Super + N | Notification centre (SwayNC) |
 | Super + Shift + N | Night shift on/off |
 | Super + V | Clipboard history |
