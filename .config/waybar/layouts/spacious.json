@@ -1,0 +1,26 @@
+{
+  "description": "Docked solid bar with wide spacing: workspaces and window title, clock and weather, then everything else.",
+  "style": "solid",
+  "floating": false,
+  "position": "top",
+  "height": 34,
+  "spacing": 18,
+  "module-padding": 10,
+  "modules-left": [
+    "hyprland/workspaces",
+    "hyprland/window"
+  ],
+  "modules-center": [
+    "clock",
+    "custom/weather"
+  ],
+  "modules-right": [
+    "group/system",
+    "network",
+    "pulseaudio",
+    "custom/updates",
+    "custom/notification",
+    "tray",
+    "custom/power"
+  ]
+}

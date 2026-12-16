@@ -60,7 +60,7 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 │       ├── dnd-toggle.sh             # Do not disturb from the notification centre
 │       └── network-toggle.sh         # Networking or Wi-Fi on/off, icon follows the connection
 ├── waybar/
-│   ├── layouts/*.json                # Layout presets (pills, islands, classic, minimal)
+│   ├── layouts/*.json                # Layout presets (pills, islands, classic, minimal, balanced, airy, spacious, bookends)
 │   ├── config.jsonc
 │   ├── style.css
 │   ├── colors.css                    # GENERATED
@@ -415,6 +415,10 @@ This needs fzf 0.59 or newer (`fzf --version`). Bar settings stay put when you c
 | `islands` | Workspaces · clock + notification bell · everything else, as three islands |
 | `classic` | Workspaces + window title · clock · everything else, as a solid bar docked to the top |
 | `minimal` | Power button on the left, workspaces + clock in the centre, just volume, bell and tray on the right |
+| `balanced` | Stats drawer next to the workspaces · clock + weather · a lighter right side. Roomy floating pills |
+| `airy` | Like `balanced`, as three generous islands with wide gaps |
+| `spacious` | Docked solid bar with wide spacing, window title on the left, clock + weather centred |
+| `bookends` | Power + workspaces · clock + weather · stats and system icons, with even weight on both sides |
 
 **Corners** sets the rounding for the whole desktop: windows, Waybar, Fuzzel, the lock screen and notifications. Choose `theme` to use each theme's own rounding, or a fixed value (0 to 24px) that sticks across themes.
 

@@ -1,0 +1,42 @@
+{
+  "colors": {
+    "bg": "#0b1a1e",
+    "surface": "#12262b",
+    "overlay": "#1d3a40",
+    "fg": "#e2f2ef",
+    "muted": "#86a8a8",
+    "accent": "#2ed3c6",
+    "accent2": "#ff7f6b",
+    "success": "#74d68f",
+    "warning": "#ffc66b",
+    "error": "#ff5f6d",
+    "tray": "#12262b"
+  },
+  "hyprland": {
+    "rounding": 14,
+    "gaps_in": 7,
+    "gaps_out": 14,
+    "border_size": 2
+  },
+  "terminal": [
+    "#12262b",
+    "#ff5f6d",
+    "#74d68f",
+    "#ffc66b",
+    "#4fa8e0",
+    "#ff7f6b",
+    "#2ed3c6",
+    "#cfe4e0",
+    "#4f6e72",
+    "#ff8590",
+    "#98e4ab",
+    "#ffd58f",
+    "#7ac0ec",
+    "#ffa090",
+    "#66e2d8",
+    "#f0faf8"
+  ],
+  "ghostty": {
+    "opacity": 0.86
+  }
+}

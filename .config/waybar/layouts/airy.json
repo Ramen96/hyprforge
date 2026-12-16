@@ -1,0 +1,25 @@
+{
+  "description": "Like balanced, but as three generous islands with wide gaps between modules.",
+  "style": "islands",
+  "floating": true,
+  "position": "top",
+  "height": 38,
+  "spacing": 14,
+  "module-padding": 12,
+  "modules-left": [
+    "hyprland/workspaces",
+    "group/system"
+  ],
+  "modules-center": [
+    "clock",
+    "custom/weather"
+  ],
+  "modules-right": [
+    "pulseaudio",
+    "network",
+    "custom/updates",
+    "custom/notification",
+    "tray",
+    "custom/power"
+  ]
+}

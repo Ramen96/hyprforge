@@ -221,6 +221,10 @@ local function apply()
 	for _, sec in pairs(sections) do
 		for _, m in ipairs(sec) do
 			table.insert(ids, "window#waybar " .. css_id(m))
+			-- modules tucked inside a group drawer carry the "drawer-child" class
+			if m:match("^group/") then
+				table.insert(ids, "window#waybar .drawer-child")
+			end
 		end
 	end
 
@@ -257,6 +261,11 @@ local function apply()
 				shape:write("window#waybar { background: @bg; border-radius: 0; }\n")
 				shape:write(".modules-left, .modules-center, .modules-right { margin: 4px 6px; }\n")
 			end
+		end
+		-- Optional preset key "module-padding": extra breathing room inside every module
+		local pad = tonumber(pick("module-padding", nil))
+		if pad and #ids > 0 then
+			shape:write(table.concat(ids, ",\n") .. (" { padding-left: %dpx; padding-right: %dpx; }\n"):format(pad, pad))
 		end
 		shape:close()
 	end

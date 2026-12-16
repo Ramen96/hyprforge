@@ -16,11 +16,7 @@
   "modules-right": [
     "network",
     "pulseaudio",
-    "cpu",
-    "memory",
-    "power-profiles-daemon",
-    "upower",
-    "backlight",
+    "group/system",
     "tray",
     "custom/power"
   ]

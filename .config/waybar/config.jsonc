@@ -44,6 +44,17 @@
         "on-click-right": "pkill -RTMIN+9 waybar"
     },
 
+    // System stats tucked into one drawer: CPU shows, hover to slide out the rest
+    "group/system": {
+        "orientation": "inherit",
+        "drawer": {
+            "transition-duration": 300,
+            "children-class": "drawer-child",
+            "transition-left-to-right": false
+        },
+        "modules": ["cpu", "memory", "power-profiles-daemon", "upower", "backlight"]
+    },
+
     "network": {
         "format-ethernet": "<span size='x-large'>󰈀</span>",
         "format-wifi": "<span size='x-large'></span>  {essid} {signalStrength}%",

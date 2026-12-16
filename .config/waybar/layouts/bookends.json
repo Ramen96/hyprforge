@@ -1,0 +1,24 @@
+{
+  "description": "Power button and workspaces on the left, clock and weather centred, stats and system icons on the right. Even weight on both sides.",
+  "style": "pills",
+  "floating": true,
+  "position": "top",
+  "height": 34,
+  "spacing": 12,
+  "module-padding": 12,
+  "modules-left": [
+    "custom/power",
+    "hyprland/workspaces"
+  ],
+  "modules-center": [
+    "clock",
+    "custom/weather"
+  ],
+  "modules-right": [
+    "group/system",
+    "pulseaudio",
+    "custom/updates",
+    "custom/notification",
+    "tray"
+  ]
+}
