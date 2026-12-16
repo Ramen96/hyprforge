@@ -45,7 +45,16 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 │   ├── Windows_And_Workspaces/settings.lua
 │   ├── Game_mode/settings.lua        # Super+Shift+G toggle
 │   ├── Themes/
-│   │   ├── loader.lua                # Reads the active theme and writes every app's config
+│   │   ├── loader.lua                # Core: reads theme + look settings, checks, runs targets
+│   │   ├── lib.lua                   # Shared helpers (banner, change-aware writer, JSON)
+│   │   ├── validate.lua              # Theme checker
+│   │   ├── targets/                  # One file per app: writes its config, reloads it
+│   │   │   ├── hyprland.lua
+│   │   │   ├── waybar.lua
+│   │   │   ├── fuzzel.lua
+│   │   │   ├── hyprlock.lua
+│   │   │   ├── ghostty.lua           # also nudges Neovim
+│   │   │   └── swaync.lua
 │   │   ├── current                   # Name of the active theme (plain text)
 │   │   └── *.json                    # One file per theme
 │   └── scripts/
@@ -309,17 +318,22 @@ The Waybar power button opens the same power menu as Super + Escape.
 
 ### How it works
 
-1. `Themes/current` holds the name of the active theme, such as `Neon`.
-2. On every Hyprland load, `Themes/loader.lua` reads `Themes/<name>.json` with dkjson.
-3. The loader applies the gaps, rounding and border to Hyprland, then writes:
-   - `waybar/colors.css`: every colour as `@define-color`
-   - `waybar/shape.css`: rounding, plus the preset's style (pills, islands or solid)
-   - `waybar/layout.jsonc`: the layout preset (module placement, position, height, margins)
-   - `fuzzel/theme.ini`: colours and border
-   - `hypr/hyprlock-theme.conf`: `$name` and `$name_hex` variables
-   - `ghostty/theme.conf`: background, foreground and the 16-colour palette
-   - `swaync/theme.css`: colours, rounding and border width for notifications
-4. Each file is only rewritten when its contents change. Then only the apps whose files changed are reloaded: Waybar (only for layout changes, since CSS hot-reloads), Ghostty, Neovim (`SIGUSR1`, so it re-reads Ghostty's colours) and SwayNC.
+1. `Themes/current` holds the name of the active theme, such as `Neon`. `Themes/look` holds your menu settings.
+2. On every Hyprland load, the core (`Themes/loader.lua`) reads both and **checks the theme** (`validate.lua`). If anything is wrong (a missing colour, a value that isn't a colour, broken JSON, or a missing file), you get a notification listing the problems and **the theme on screen stays as it is**. If nothing has been applied yet, as at login, it falls back to `Default`.
+3. The core hands the theme and settings to each **target** in `Themes/targets/`. Each one themes one app:
+
+   | Target | Writes | Reloads |
+   |---|---|---|
+   | `hyprland.lua` | gaps, gradient border, rounding, blur (live, via `hl.config`) | n/a |
+   | `waybar.lua` | `waybar/colors.css`, `layout.jsonc` (preset), `shape.css` (style) | Waybar, only when the layout changed (CSS hot-reloads) |
+   | `fuzzel.lua` | `fuzzel/theme.ini` | n/a (read on open) |
+   | `hyprlock.lua` | `hypr/hyprlock-theme.conf` (`$name`, `$name_hex`) | n/a (read on lock) |
+   | `ghostty.lua` | `ghostty/theme.conf` (colours, opacity, blur, palette) | Ghostty, then Neovim (`SIGUSR1`) |
+   | `swaync.lua` | `swaync/theme.css`, plus the network button icon | SwayNC |
+
+4. Targets only rewrite a file when its contents change, and only reload their app when they did. A target that crashes is reported in a notification, and the other targets still run.
+
+**Adding an app:** create `Themes/targets/<app>.lua` returning `function(ctx)`, and add its name to `TARGETS` in `loader.lua`. `ctx` has `theme`, `c` (colours), `h` (hyprland section), `r` (final rounding), `user` (menu settings), `home` and `lib` (`lib.out(path)` gives a writer whose `close()` returns true if the file changed, plus `lib.banner(style)`, `lib.read_json`, `lib.rgb` and `lib.notify`). Edits to a target are picked up on the next theme apply, with no reload needed.
 
 The menu (Super + Shift + T) writes your choice to `current` and calls `hyprctl dispatch 'HyprforgeApplyLook()'`, which re-applies everything without a full Hyprland reload. A file watcher (`entr`, started from autostart) does the same whenever you save a theme file. It only watches files that existed when you logged in, so for a brand-new theme, log out and back in before edits apply on save.
 
@@ -504,7 +518,8 @@ Turns off animations, blur, shadows, gaps and rounding, and sets a 1px border. A
 | `attempt to index a nil value` | The file is missing its own `require` for `app` or `mainMod` |
 | Super binds all dead | `Keybindings.settings` isn't required in `hyprland.lua` |
 | Config errors | `hyprctl configerrors` |
-| Theme file not found | Folder and file names are case-sensitive (`Themes`, `Default.json`) |
+| "Theme X not applied" notification | The theme failed its check. The notification lists what's wrong. Names are case-sensitive (`Default.json`) |
+| "Theme target X failed" | That app's target crashed, and the message shows where. The other apps were still themed |
 | Waybar didn't update | `pkill -USR2 waybar` |
 | Notifications look unstyled | `swaync-client -rs` reloads SwayNC's CSS |
 | Grey box with "!" on a notification | The sender gave no icon. Add `-a` and `-i` to its `notify-send` |
