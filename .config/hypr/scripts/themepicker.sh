@@ -5,6 +5,8 @@
 #   - Theme            colours, opacity and default corners (Themes/*.json)
 #   - Corners          rounding for the whole desktop, or the theme's own
 #   - Term opacity     Ghostty's background opacity, or the theme's own
+#   - Apps             GTK + Qt app colours: match the desktop theme, theme accent on
+#                      dark greys, or any installed KDE colour scheme (Breeze Dark, ...)
 #   - Bar preset       module arrangement (waybar/layouts/*.json)
 #   - Bar style        pills | islands | solid
 #   - Bar position     top | bottom
@@ -16,7 +18,7 @@
 #                        Esc clears the search and returns to j/k mode
 # Esc (or h / q) on the main menu closes the picker. Needs fzf 0.59 or newer.
 #
-# Corners, terminal opacity and bar settings are saved in Themes/look (JSON) and apply on top of
+# Corners, terminal opacity, app colours and bar settings are saved in Themes/look (JSON) and apply on top of
 # whatever theme is active, so they stay put when you switch themes.
 #
 # Changes are applied with HyprforgeApplyLook() (defined in Themes/loader.lua)
@@ -57,8 +59,10 @@ if [ "$1" = "set" ]; then
             echo "$val" > "$dir/current" ;;
         layout)
             # A new preset starts clean: drop style/position/floating tweaks, keep corners
-            jq --arg v "$val" '{layout: $v} + (with_entries(select(.key == "rounding" or .key == "terminal_opacity")))' \
+            jq --arg v "$val" '{layout: $v} + (with_entries(select(.key == "rounding" or .key == "terminal_opacity" or .key == "apps")))' \
                 "$bar" > "$bar.tmp" && mv "$bar.tmp" "$bar" ;;
+        apps)
+            jq --arg v "$val" '.apps = $v' "$bar" > "$bar.tmp" && mv "$bar.tmp" "$bar" ;;
         terminal_opacity)
             if [ "$val" = "theme" ]; then
                 jq 'del(.terminal_opacity)' "$bar" > "$bar.tmp"
@@ -127,6 +131,18 @@ choose() {
     rm -f "$bar.undo" "$dir/current.undo"
 }
 
+# App colours: "match", "accent" or a KDE colour scheme name
+apps_value() {
+    jq -r '.apps // "match"' "$bar"
+}
+
+# Installed KDE colour schemes (minus the ones hyprforge generates itself)
+app_choices() {
+    printf 'match\naccent\n'
+    ls ~/.local/share/color-schemes/*.colors /usr/share/color-schemes/*.colors 2>/dev/null \
+        | xargs -rn1 basename | sed 's/\.colors$//' | grep -v '^Hyprforge' | sort -u
+}
+
 # Terminal opacity: the menu's value as a percent, or "theme"
 term_opacity() {
     jq -r 'if has("terminal_opacity") then ((.terminal_opacity * 100 | round | tostring) + "%") else "theme" end' "$bar"
@@ -147,6 +163,7 @@ while :; do
         theme    "Theme"        "$theme" \
         rounding "Corners"      "$c_show" \
         terminal_opacity "Term opacity" "$o_show" \
+        apps     "Apps"         "$(apps_value)" \
         layout   "Bar preset"   "$(bar_value layout)" \
         style    "Bar style"    "$(bar_value style)" \
         position "Bar position" "$(bar_value position)" \
@@ -161,6 +178,8 @@ while :; do
     case "$sel" in
         theme)
             ls "$dir"/*.json | xargs -n1 basename | sed 's/\.json$//' | choose theme "$theme" ;;
+        apps)
+            app_choices | choose apps "$(apps_value)" ;;
         terminal_opacity)
             printf 'theme\n100%%\n95%%\n90%%\n85%%\n80%%\n75%%\n70%%\n' | choose terminal_opacity "$(term_opacity)" ;;
         rounding)
