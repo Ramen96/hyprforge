@@ -429,10 +429,12 @@ The menu (Super + Shift + T) writes your choice to `current` and calls `hyprctl 
 | `accent2` | Things that should pop: the power button, the hyprlock check colour |
 | `success` / `warning` / `error` | Status colours: battery, network, failed login |
 | `tray` | Background behind tray icons. Make it **dark on light themes**, because tray icons are drawn for dark panels and CSS can't recolour them |
+| `bar` | *Optional.* Background of Waybar's modules. Defaults to `surface` |
+| `bar_border` | *Optional.* A thin outline around Waybar's modules, drawn at 55% opacity. No outline if it's left out |
 
 Notes:
 
-- **Every theme needs every colour.** Waybar errors on an undefined `@colour`.
+- **Every theme needs every colour** except the optional `bar` and `bar_border`. Waybar errors on an undefined `@colour`.
 - `waybar` is optional and usually left out. Bar layout is chosen from the Super + Shift + T menu (see [Waybar layouts](#waybar-layouts)). A floating bar uses `gaps_out` for its distance from the screen edge.
 - `terminal` is optional. Without it, the 16 terminal colours are built from the roles above, so terminal "blue" and "cyan" both use `accent`.
 - `ghostty` is optional: `opacity`, plus `background`, `foreground`, `cursor`, `selection` and `palette` (16 colours) to give the terminal its own colours. The light themes (Frost, Sakura, Citrus) use this for a **dark terminal**, so Ghostty and Neovim stay dark while Waybar, Fuzzel and notifications stay light.
@@ -468,6 +470,7 @@ How the colours are picked:
 - **Accent** is the wallpaper's strongest colour. If at least 0.5% of the image is vivid, only vivid pixels get a say, so red flowers on a grey cloth give a red accent rather than grey-blue. **accent2** is the next distinct colour, or a neighbouring shade if there's only one.
 - **Backgrounds and text** are dark greys tinted towards the accent. Greyer wallpapers get greyer backgrounds.
 - **Terminal colours** are the usual 16 ANSI colours, nudged slightly towards the accent, so red still means red.
+- **The bar** has to stand out from the wallpaper, which the other colours are tinted from. So the script measures how light the wallpaper is along its top and bottom edges, where the bar sits, and picks the module shade that stands furthest from both: darker on bright wallpapers, lighter on dark ones. The modules also get a thin outline in the accent colour (`bar` and `bar_border`).
 - **Black-and-white wallpapers** get a neutral grey theme with a near-white accent.
 - Lightness is fixed, so every wallpaper gives a dark theme with the same contrast as the built-in ones.
 

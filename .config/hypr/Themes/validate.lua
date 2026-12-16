@@ -7,6 +7,9 @@ local REQUIRED_COLORS = {
 	"bg", "surface", "overlay", "fg", "muted",
 	"accent", "accent2", "success", "warning", "error", "tray",
 }
+-- Optional: bar (Waybar's module background, defaults to surface) and bar_border
+-- (an outline around the bar's modules, none by default)
+local OPTIONAL_COLORS = { "bar", "bar_border" }
 local REQUIRED_NUMBERS = { "rounding", "gaps_in", "gaps_out", "border_size" }
 
 local function is_hex(v)
@@ -39,6 +42,12 @@ return function(t)
 			if v == nil then
 				table.insert(problems, "colors." .. k .. " is missing")
 			elseif not is_hex(v) then
+				table.insert(problems, "colors." .. k .. " is not a colour like #1a2b3c")
+			end
+		end
+		for _, k in ipairs(OPTIONAL_COLORS) do
+			local v = t.colors[k]
+			if v ~= nil and not is_hex(v) then
 				table.insert(problems, "colors." .. k .. " is not a colour like #1a2b3c")
 			end
 		end

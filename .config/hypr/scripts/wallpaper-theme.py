@@ -14,6 +14,8 @@ same readable contrast as the hand-made ones.
   accent2   the next distinct colour, or a neighbour of the accent if there's only one
   bg..fg    dark greys tinted towards the accent
   terminal  the usual 16 ANSI colours, nudged slightly towards the accent
+  bar       Waybar's modules: a shade picked to stand apart from the wallpaper's top
+            and bottom edges (where the bar sits), outlined in the accent
 Only needs Python's standard library and ImageMagick.
 """
 
@@ -38,6 +40,9 @@ STATUS_LC = (0.76, 0.14)
 ANSI_HUES = [25, 145, 90, 255, 330, 200]                 # red green yellow blue magenta cyan
 ANSI_LC, ANSI_BRIGHT_LC = (0.70, 0.13), (0.80, 0.11)
 HARMONY = 0.15                          # how far other hues lean towards the accent
+BAR_L = (0.18, 0.34)                    # the bar's lightness is picked within this range
+BAR_C = 0.035
+EDGE_ROWS = 7                           # of 96: the strip at the top and bottom the bar covers
 HYPRLAND = {"rounding": 8, "gaps_in": 4, "gaps_out": 8, "border_size": 2}
 OPACITY = 0.94
 
@@ -107,6 +112,20 @@ def pixels(path):
     return [rgb_to_oklch(d[i], d[i + 1], d[i + 2]) for i in range(0, len(d) - 2, 3)]
 
 
+def edge_lightness(px):
+    """Average lightness of the top and bottom strips, where the bar sits."""
+    def strip(rows):
+        vals = [px[r * 96 + x][0] for r in rows for x in range(96)]
+        return sum(vals) / len(vals)
+    return strip(range(EDGE_ROWS)), strip(range(96 - EDGE_ROWS, 96))
+
+
+def bar_lightness(edges):
+    """The bar shade that stands furthest from both edges, preferring darker ones."""
+    steps = [BAR_L[0] + i * 0.01 for i in range(int(round((BAR_L[1] - BAR_L[0]) / 0.01)) + 1)]
+    return max(steps, key=lambda L: (round(min(abs(L - e) for e in edges), 2), -L))
+
+
 def pick_hues(px):
     """Return (accent hue, accent chroma, second hue or None), or None for a
     black-and-white wallpaper."""
@@ -145,7 +164,8 @@ def pick_hues(px):
 
 # --- building the theme ------------------------------------------------------------
 def theme(path):
-    picked = pick_hues(pixels(path))
+    px = pixels(path)
+    picked = pick_hues(px)
     if picked is None:                      # black and white: greys, with a near-white accent
         hue, tint, harmony = 250.0, 0.15, 0.0
         colors = {k: hexcol(L, C * tint, hue) for k, (L, C) in SURFACES.items()}
@@ -162,7 +182,9 @@ def theme(path):
         colors["accent2"] = hexcol(ACCENT2_L, max(ACCENT_C[0], chroma * 0.85), hue2)
     for name, h in STATUS.items():
         colors[name] = hexcol(STATUS_LC[0], STATUS_LC[1], lean(h, hue, harmony))
-    colors["tray"] = colors["surface"]
+    colors["bar"] = hexcol(bar_lightness(edge_lightness(px)), BAR_C * tint, hue)
+    colors["bar_border"] = colors["accent"]
+    colors["tray"] = colors["bar"]
 
     base = [hexcol(L, C, lean(h, hue, harmony)) for h in ANSI_HUES for L, C in [ANSI_LC]]
     bright = [hexcol(L, C, lean(h, hue, harmony)) for h in ANSI_HUES for L, C in [ANSI_BRIGHT_LC]]

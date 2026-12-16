@@ -1,6 +1,7 @@
 -- Waybar: colours, layout preset and shape
 --
--- colors.css   every theme colour as @define-color
+-- colors.css   every theme colour as @define-color, plus @bar (the modules'
+--              background: the theme's "bar" colour, or surface if it has none)
 -- layout.jsonc module placement, position, height, margins (from the layout preset)
 -- shape.css    rounding and the preset's style: pills, islands or solid
 --
@@ -17,8 +18,14 @@ return function(ctx)
 	---- colours ----
 	local css = lib.out(wb .. "colors.css")
 	css:write(lib.banner("css"))
-	for k, v in pairs(c) do
-		css:write(("@define-color %s %s;\n"):format(k, v))
+	local keys = {}
+	for k in pairs(c) do keys[#keys + 1] = k end
+	table.sort(keys) -- same order every time, so the file only changes when a colour does
+	for _, k in ipairs(keys) do
+		css:write(("@define-color %s %s;\n"):format(k, c[k]))
+	end
+	if not c.bar then
+		css:write(("@define-color bar %s;\n"):format(c.surface))
 	end
 	css:close()
 
@@ -93,10 +100,13 @@ return function(ctx)
 	shape:write(lib.banner("css"))
 	shape:write(("/* layout preset: %s, style: %s */\n\n"):format(preset_name, style))
 	shape:write(("* { border-radius: %dpx; }\n"):format(r))
+	-- Optional outline (theme colour "bar_border") so the bar stands out from the wallpaper
+	local outline = c.bar_border and "border: 1px solid alpha(@bar_border, 0.55);" or ""
 
 	if style == "solid" then
 		-- One continuous bar; modules sit directly on it
-		shape:write(("window#waybar { background: alpha(@bg, 0.95); border-radius: %dpx; }\n"):format(floating and r or 0))
+		shape:write(("window#waybar { background: alpha(%s, 0.95); border-radius: %dpx; %s }\n")
+			:format(c.bar and "@bar" or "@bg", floating and r or 0, outline))
 		if #ids > 0 then
 			shape:write(all .. " { background: transparent; }\n")
 		end
@@ -106,8 +116,8 @@ return function(ctx)
 		shape:write(("window#waybar { background: %s; border-radius: 0; }\n"):format(floating and "transparent" or "@bg"))
 		for name, sec in pairs(sections) do
 			if #sec > 0 then
-				shape:write(("window#waybar .modules-%s { background: @surface; border-radius: %dpx; padding: 0 6px; margin: %s; }\n")
-					:format(name, r, floating and "0" or "4px 6px"))
+				shape:write(("window#waybar .modules-%s { background: @bar; border-radius: %dpx; padding: 0 6px; margin: %s; %s }\n")
+					:format(name, r, floating and "0" or "4px 6px", outline))
 			end
 		end
 		if #ids > 0 then
@@ -115,6 +125,9 @@ return function(ctx)
 		end
 	else
 		-- pills: every module is its own pill (style.css draws them)
+		if outline ~= "" and #ids > 0 then
+			shape:write(all .. " { " .. outline .. " }\n")
+		end
 		if floating then
 			shape:write("window#waybar { background: transparent; border-radius: 0; }\n")
 		else

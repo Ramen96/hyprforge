@@ -31,7 +31,7 @@ tooltip label {
 #tray,
 #custom-notification,
 #custom-power {
-    background: @surface;
+    background: @bar;
     color: @fg;
     padding: 0 12px;
 }
