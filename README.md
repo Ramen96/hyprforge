@@ -58,7 +58,7 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 │       ├── dnd-toggle.sh             # Do not disturb from the notification centre
 │       └── network-toggle.sh         # Networking or Wi-Fi on/off, icon follows the connection
 ├── waybar/
-│   ├── layouts/*.json                # Layout presets (pills, islands, classic, minimal, dock)
+│   ├── layouts/*.json                # Layout presets (pills, islands, classic, minimal)
 │   ├── config.jsonc
 │   ├── style.css
 │   ├── colors.css                    # GENERATED
@@ -289,7 +289,7 @@ It prints nothing if everything is installed.
 | Super + Shift + S | Region screenshot to the clipboard |
 | Super + Escape | Power menu |
 | Ctrl + Alt + Q | Lock screen |
-| Super + Shift + T | Look menu: theme, bar preset, style, position, floating (arrows preview live, Enter keeps, Esc reverts) |
+| Super + Shift + T | Look menu: theme, corners, terminal opacity, bar preset, style, position, floating (arrows preview live, Enter keeps, Esc reverts) |
 | Super + Shift + G | Toggle game mode (also switches on automatically for Proton games) |
 | Super + W | Wallpaper picker (arrows preview live, Enter keeps, Esc reverts) |
 | Super + H / J / K / L | Move focus left / down / up / right |
@@ -362,6 +362,7 @@ Notes:
 - **Every theme needs every colour.** Waybar errors on an undefined `@colour`.
 - `waybar` is optional and usually left out. Bar layout is chosen from the Super + Shift + T menu (see [Waybar layouts](#waybar-layouts)). A floating bar uses `gaps_out` for its distance from the screen edge.
 - `terminal` is optional. Without it, the 16 terminal colours are built from the roles above, so terminal "blue" and "cyan" both use `accent`.
+- `ghostty` is optional: `opacity`, plus `background`, `foreground`, `cursor`, `selection` and `palette` (16 colours) to give the terminal its own colours. The light themes (Frost, Sakura, Citrus) use this for a **dark terminal**, so Ghostty and Neovim stay dark while Waybar, Fuzzel and notifications stay light.
 - To add a theme, drop a new `.json` into `Themes/` and it appears in the picker.
 
 ### What follows the theme
@@ -383,13 +384,24 @@ The bar's layout is separate from the colour theme, and you pick both from the s
 ```
 Theme          Crimson
 Corners        theme (6px)
+Term opacity   theme (90%)
 Bar preset     islands
 Bar style      islands
 Bar position   top
 Bar floating   yes
 ```
 
-Pick a line and you get a list for it. The arrow keys preview live, Enter keeps, and Esc undoes and goes back. Esc on the main menu closes it. Bar settings stay put when you change themes.
+Pick a line and you get a list for it. Every list uses vim-style keys:
+
+| Key | Action |
+|---|---|
+| `j` / `k` (or arrows) | Move, previewing live |
+| `g` / `G` | First / last |
+| `l` or Enter | Select |
+| `h`, `q` or Esc | Back (undoes the preview). On the main menu, close |
+| `/` | Search: type to filter, Enter picks the top match, Esc clears the search and returns to `j`/`k` |
+
+This needs fzf 0.59 or newer (`fzf --version`). Bar settings stay put when you change themes.
 
 **Presets** (`waybar/layouts/*.json`) set which modules go left, centre and right, plus a default style, position, floating and height:
 
@@ -398,14 +410,15 @@ Pick a line and you get a list for it. The arrow keys preview live, Enter keeps,
 | `pills` | Workspaces · clock · everything else. Floating pills (the original look) |
 | `islands` | Workspaces · clock + notification bell · everything else, as three islands |
 | `classic` | Workspaces + window title · clock · everything else, as a solid bar docked to the top |
-| `minimal` | Workspaces + clock in the centre, just volume, bell, tray and power on the right |
-| `dock` | Like `islands`, along the bottom |
+| `minimal` | Power button on the left, workspaces + clock in the centre, just volume, bell and tray on the right |
 
 **Corners** sets the rounding for the whole desktop: windows, Waybar, Fuzzel, the lock screen and notifications. Choose `theme` to use each theme's own rounding, or a fixed value (0 to 24px) that sticks across themes.
 
+**Term opacity** sets Ghostty's background opacity for every theme (70–100%), or `theme` to use each theme's own. Below 100%, Hyprland's blur shows through.
+
 **Style:** `pills` gives each module its own background, `islands` gives each section one rounded background, and `solid` makes one continuous bar.
 
-Picking a preset resets style, position and floating to that preset's defaults, so tweak those afterwards. Corners are kept. Your choices are saved in `hypr/Themes/look`, which is git-ignored like `current`.
+Picking a preset resets style, position and floating to that preset's defaults, so tweak those afterwards. Corners and terminal opacity are kept. Your choices are saved in `hypr/Themes/look`, which is git-ignored like `current`.
 
 **Smooth updates:** the menu and the theme-file watcher don't do a full `hyprctl reload`. They call `HyprforgeApplyLook()`, which re-applies the look in place, and the loader only reloads an app when its generated file actually changed. Colour, corner and style changes restyle Waybar in place. Only a change of preset, position or floating restarts Waybar, because the bar has to be rebuilt.
 

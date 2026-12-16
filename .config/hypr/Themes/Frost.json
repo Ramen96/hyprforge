@@ -19,7 +19,29 @@
     "border_size": 2
   },
   "ghostty": {
-    "opacity": 0.85
+    "opacity": 0.85,
+    "background": "#1b2430",
+    "foreground": "#dfe6ee",
+    "cursor": "#5b9ae0",
+    "selection": "#2f3d4f",
+    "palette": [
+      "#2a3644",
+      "#e06a6a",
+      "#6fc48a",
+      "#e3b95c",
+      "#6ea3e8",
+      "#c58ad9",
+      "#5ec4d1",
+      "#c9d4e0",
+      "#5c6b7d",
+      "#f08a8a",
+      "#8fd6a6",
+      "#f0cc7f",
+      "#8fbaf2",
+      "#d6a6e6",
+      "#84d6e0",
+      "#eef2f6"
+    ]
   },
   "terminal": [
     "#1f2a36",

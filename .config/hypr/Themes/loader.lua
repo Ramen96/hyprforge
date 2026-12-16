@@ -180,6 +180,9 @@ local function apply()
 
 	local floating = pick("floating", true)
 	local position = pick("position", "top")
+	if position ~= "bottom" then
+		position = "top" -- only top and bottom are supported
+	end
 	local style = pick("style", "pills") -- pills | islands | solid
 	local gap = floating and h.gaps_out or 0
 	local sections = {
@@ -301,7 +304,12 @@ local function apply()
 	-- Ghostty: colours
 	-- A theme can supply its own 16 colours with a "terminal" array;
 	-- otherwise they're built from the theme's colour roles.
-	local ansi = theme.terminal
+	-- The theme's "ghostty" section can give the terminal its own background,
+	-- foreground, selection and palette. Light themes use this to keep a dark
+	-- terminal (and so a dark Neovim) while the rest of the desktop stays light.
+	local g = theme.ghostty or {}
+	local ansi = g.palette
+		or theme.terminal
 		or {
 			c.surface,
 			c.error,
@@ -320,19 +328,22 @@ local function apply()
 			c.accent,
 			c.fg,
 		}
+	local term_bg = g.background or c.bg
+	local term_fg = g.foreground or c.fg
 	local gt = out(home .. "/.config/ghostty/theme.conf")
 	if gt then
 		gt:write(banner("hash"))
-		gt:write("background = " .. c.bg .. "\n")
-		gt:write("foreground = " .. c.fg .. "\n")
-		local g = theme.ghostty or {}
-		gt:write(("background-opacity = %.2f\n"):format(g.opacity or 0.9))
-		if (g.opacity or 0.9) < 1 then
+		gt:write("background = " .. term_bg .. "\n")
+		gt:write("foreground = " .. term_fg .. "\n")
+		-- Opacity: the menu's "Term opacity" wins over the theme's
+		local opacity = tonumber(user.terminal_opacity) or g.opacity or 0.9
+		gt:write(("background-opacity = %.2f\n"):format(opacity))
+		if opacity < 1 then
 			gt:write("background-blur = true\n")
 		end
-		gt:write("cursor-color = " .. c.accent .. "\n")
-		gt:write("selection-background = " .. c.overlay .. "\n")
-		gt:write("selection-foreground = " .. c.fg .. "\n")
+		gt:write("cursor-color = " .. (g.cursor or c.accent) .. "\n")
+		gt:write("selection-background = " .. (g.selection or c.overlay) .. "\n")
+		gt:write("selection-foreground = " .. term_fg .. "\n")
 		for i, v in ipairs(ansi) do
 			gt:write(("palette = %d=%s\n"):format(i - 1, v))
 		end

@@ -4,14 +4,19 @@
 # Main menu: pick what to change, then pick a value.
 #   - Theme            colours, opacity and default corners (Themes/*.json)
 #   - Corners          rounding for the whole desktop, or the theme's own
+#   - Term opacity     Ghostty's background opacity, or the theme's own
 #   - Bar preset       module arrangement (waybar/layouts/*.json)
 #   - Bar style        pills | islands | solid
 #   - Bar position     top | bottom
 #   - Bar floating     yes | no
-# In every list the arrow keys preview live, Enter keeps, Esc goes back and undoes.
-# Esc on the main menu closes the picker.
+# Vim-style keys in every list:
+#   j / k  (or arrows)   move, previewing live      g / G   first / last
+#   l or Enter           select                      h, q or Esc   back (undoes the preview)
+#   /                    search: type to filter, Enter picks the top match,
+#                        Esc clears the search and returns to j/k mode
+# Esc (or h / q) on the main menu closes the picker. Needs fzf 0.59 or newer.
 #
-# Corners and bar settings are saved in Themes/look (JSON) and apply on top of
+# Corners, terminal opacity and bar settings are saved in Themes/look (JSON) and apply on top of
 # whatever theme is active, so they stay put when you switch themes.
 #
 # Changes are applied with HyprforgeApplyLook() (defined in Themes/loader.lua)
@@ -24,6 +29,17 @@ dir="$HOME/.config/hypr/Themes"
 layouts="$HOME/.config/waybar/layouts"
 bar="$dir/look"
 self=$(realpath "$0")
+
+# fzf with vim-style navigation. The search box starts hidden; / shows it and frees
+# the letter keys for typing, Esc hides it again (or goes back if it's already hidden).
+VIM_KEYS="j,k,g,G,l,h,q,/"
+vfzf() {
+    fzf --layout=reverse --no-info --cycle --no-input \
+        --bind "j:down,k:up,g:first,G:last,l:accept,h:abort,q:abort" \
+        --bind "/:show-input+unbind($VIM_KEYS)" \
+        --bind "esc:clear-query+transform:if [ \"\$FZF_INPUT_STATE\" = hidden ]; then echo abort; else echo 'hide-input+rebind($VIM_KEYS)'; fi" \
+        "$@"
+}
 
 # Older versions kept these settings in Themes/waybar
 [ ! -e "$bar" ] && [ -e "$dir/waybar" ] && mv "$dir/waybar" "$bar"
@@ -43,8 +59,16 @@ if [ "$1" = "set" ]; then
             echo "$val" > "$dir/current" ;;
         layout)
             # A new preset starts clean: drop style/position/floating tweaks, keep corners
-            jq --arg v "$val" '{layout: $v} + (if has("rounding") then {rounding: .rounding} else {} end)' \
+            jq --arg v "$val" '{layout: $v} + (with_entries(select(.key == "rounding" or .key == "terminal_opacity")))' \
                 "$bar" > "$bar.tmp" && mv "$bar.tmp" "$bar" ;;
+        terminal_opacity)
+            if [ "$val" = "theme" ]; then
+                jq 'del(.terminal_opacity)' "$bar" > "$bar.tmp"
+            else
+                # menu shows percent, the loader wants 0-1
+                jq --argjson v "$(echo "$val" | sed 's/%//; s/^/0./; s/^0\.100$/1/')" '.terminal_opacity = $v' "$bar" > "$bar.tmp"
+            fi
+            mv "$bar.tmp" "$bar" ;;
         rounding)
             if [ "$val" = "theme" ]; then
                 jq 'del(.rounding)' "$bar" > "$bar.tmp"
@@ -90,9 +114,9 @@ choose() {
     # Remember everything so Esc can undo
     cp "$bar" "$bar.undo"; cp "$dir/current" "$dir/current.undo"
 
-    pick=$(printf '%s\n' "$opts" | fzf \
-        --prompt="$key > " --layout=reverse --no-info --cycle \
-        --header="arrows preview  ·  Enter keep  ·  Esc back" \
+    pick=$(printf '%s\n' "$opts" | vfzf \
+        --prompt="$key / " \
+        --header="j/k preview  ·  / search  ·  Enter keep  ·  Esc back" \
         --bind "start:pos($start)" \
         --bind "focus:execute-silent('$self' set '$key' {})")
 
@@ -105,6 +129,11 @@ choose() {
     rm -f "$bar.undo" "$dir/current.undo"
 }
 
+# Terminal opacity: the menu's value as a percent, or "theme"
+term_opacity() {
+    jq -r 'if has("terminal_opacity") then ((.terminal_opacity * 100 | round | tostring) + "%") else "theme" end' "$bar"
+}
+
 # Corners: the menu's value, or "theme" if it's left to the theme
 corners() {
     jq -r 'if has("rounding") then .rounding|tostring else "theme" end' "$bar"
@@ -114,23 +143,28 @@ while :; do
     theme=$(cat "$dir/current")
     c=$(corners)
     [ "$c" = "theme" ] && c_show="theme ($(jq -r '.hyprland.rounding' "$dir/$theme.json")px)" || c_show="${c}px"
+    o=$(term_opacity)
+    [ "$o" = "theme" ] && o_show="theme ($(jq -r '((.ghostty.opacity // 0.9) * 100 | round | tostring) + "%"' "$dir/$theme.json"))" || o_show="$o"
     menu=$(printf '%s\t%-14s %s\n' \
         theme    "Theme"        "$theme" \
         rounding "Corners"      "$c_show" \
+        terminal_opacity "Term opacity" "$o_show" \
         layout   "Bar preset"   "$(bar_value layout)" \
         style    "Bar style"    "$(bar_value style)" \
         position "Bar position" "$(bar_value position)" \
         floating "Bar floating" "$(bar_value floating)")
 
-    sel=$(printf '%s\n' "$menu" | fzf \
-        --prompt="Look > " --layout=reverse --no-info --cycle \
+    sel=$(printf '%s\n' "$menu" | vfzf \
+        --prompt="Look / " \
         --delimiter='\t' --with-nth=2.. \
-        --header="Enter change  ·  Esc close" \
+        --header="j/k move  ·  / search  ·  Enter change  ·  Esc close" \
         | cut -f1)
 
     case "$sel" in
         theme)
             ls "$dir"/*.json | xargs -n1 basename | sed 's/\.json$//' | choose theme "$theme" ;;
+        terminal_opacity)
+            printf 'theme\n100%%\n95%%\n90%%\n85%%\n80%%\n75%%\n70%%\n' | choose terminal_opacity "$(term_opacity)" ;;
         rounding)
             printf 'theme\n0\n4\n8\n12\n16\n24\n' | choose rounding "$(corners)" ;;
         layout)
