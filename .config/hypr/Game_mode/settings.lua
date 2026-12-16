@@ -132,7 +132,7 @@ end
 
 hl.bind(mainMod .. " + SHIFT + G", function()
     manual_set(not on)
-end)
+end, { description = "System: Game mode on/off" })
 
 -- For scripts (the SwayNC toggle): hyprctl dispatch 'HyprforgeGameMode(true)'
 -- Pass true/false to set it, or nothing to flip it. Returns a harmless dispatcher,

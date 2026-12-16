@@ -66,3 +66,13 @@ hl.window_rule({
 	center = true,
 	size = "60% 60%",
 })
+
+-- Keybind cheat sheet (Super+/): floating, centred
+hl.window_rule({
+	name = "float-keybinds",
+	match = { class = "^com\\.hyprforge\\.keybinds$" },
+
+	float = true,
+	center = true,
+	size = "900 700",
+})

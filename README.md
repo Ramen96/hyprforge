@@ -61,6 +61,7 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 │   │   └── *.json                    # One file per theme
 │   └── scripts/
 │       ├── powermenu.sh              # Fuzzel power menu
+│       ├── keybinds.sh               # Keybind cheat sheet (Super + /), built from hyprctl binds
 │       ├── themepicker.sh            # Look menu: theme + bar layout, live preview (fzf in Ghostty)
 │       ├── wallpicker.sh             # Live wallpaper picker (fzf + chafa in Ghostty)
 │       ├── xdpi.sh                   # Sets XWayland DPI from monitor scale (Steam sizing)
@@ -323,30 +324,42 @@ It prints nothing if everything is installed.
 
 ## Keybinds
 
-`Super` is the main modifier.
+`Super` is the main modifier. Press **Super + /** for a searchable cheat sheet of every bind (j/k scroll, / search, q closes).
+
+The cheat sheet is built from Hyprland's own list (`hyprctl binds -j`), so it can't go out of date. Its text is each bind's `description`, written as `"Category: what it does"`:
+
+```lua
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(app.browser), { description = "Apps: Browser" })
+```
+
+A new bind shows up in the cheat sheet after a reload. If you leave out the description, it's listed under **Other** with its raw command, so it's easy to spot. Binds with the same description are merged into one line, like the workspace keys `Super + 1 … 0`. The category order is set by `ORDER` at the top of `scripts/keybinds.sh`.
+
+The main binds:
 
 | Keys | Action |
 |---|---|
+| Super + / | Keybind cheat sheet |
 | Super + Return | Terminal (Ghostty) |
-| Super + R | Launcher (Fuzzel) |
-| Super + B | Browser (Zen) |
+| Super + Space | Launcher (Fuzzel) |
 | Super + E | File manager (Nautilus) |
-| Super + N | Notification centre (SwayNC) |
-| Super + Shift + N | Night shift on/off |
-| Super + V | Clipboard history |
-| Super + Shift + V | Clear clipboard history (if you added the bind) |
-| Super + Shift + S | Region screenshot to the clipboard |
-| Super + Escape | Power menu |
-| Ctrl + Alt + Q | Lock screen |
-| Super + Shift + T | Look menu: theme, corners, terminal opacity, app colours, icons, folder colour, bar preset, style, position, floating (arrows preview live, Enter keeps, Esc reverts) |
-| Super + Shift + G | Toggle game mode (also switches on automatically for Proton games) |
-| Super + W | Wallpaper picker (arrows preview live, Enter keeps, Esc reverts) |
-| Super + H / J / K / L | Move focus left / down / up / right |
+| Super + B | Browser (Zen) |
+| Super + Q | Close window |
 | Super + F | Toggle floating |
+| Super + H / J / K / L | Move focus left / down / up / right |
 | Super + T | Toggle split direction |
 | Super + P | Pseudotile |
-| Super + \` | Toggle scratchpad |
-| Super + Shift + \` | Send window to scratchpad |
+| Super + 1 … 0 | Go to workspace 1–10 (add Shift to move the window there) |
+| Super + \` | Toggle scratchpad (add Shift to send the window there) |
+| Super + Shift + T | Look menu: theme, corners, terminal opacity, app colours, icons, folder colour, bar preset, style, position, floating (arrows preview live, Enter keeps, Esc reverts) |
+| Super + W | Wallpaper picker (arrows preview live, Enter keeps, Esc reverts) |
+| Super + V | Clipboard history |
+| Super + Shift + S | Region screenshot to the clipboard |
+| Super + N | Notification centre (SwayNC) |
+| Super + Shift + N | Night shift on/off |
+| Super + Shift + G | Toggle game mode (also switches on automatically for Proton games) |
+| Super + Escape | Power menu |
+| Super + M | Log out of Hyprland |
+| Ctrl + Alt + Q | Lock screen |
 
 The Waybar power button opens the same power menu as Super + Escape.
 
