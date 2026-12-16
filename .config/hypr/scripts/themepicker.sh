@@ -41,8 +41,6 @@ vfzf() {
         "$@"
 }
 
-# Older versions kept these settings in Themes/waybar
-[ ! -e "$bar" ] && [ -e "$dir/waybar" ] && mv "$dir/waybar" "$bar"
 [ -s "$bar" ] || echo '{}' > "$bar"
 
 # Light apply; falls back to a full reload if the loader's function isn't there

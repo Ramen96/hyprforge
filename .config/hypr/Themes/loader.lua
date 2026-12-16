@@ -43,8 +43,8 @@ local function load_theme(name)
 end
 
 local function apply()
-	-- Your picks from the Super+Shift+T menu (Themes/look; older installs used Themes/waybar)
-	local user = lib.read_json(dir .. "look") or lib.read_json(dir .. "waybar") or {}
+	-- Your picks from the Super+Shift+T menu
+	local user = lib.read_json(dir .. "look") or {}
 
 	-- Load the chosen theme. If it's broken, say why and keep what's on screen.
 	local name = current_name()
