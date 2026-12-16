@@ -135,7 +135,8 @@ Wallpaper: `paru -S awww chafa`. Wallpapers live in `~/Pictures/Wallpapers` (fal
 | `swaync` | Notifications, plus a slide-out notification centre (Super + N, or the bell in Waybar) with quick toggles, volume and media controls |
 | `hyprsunset` | Night shift (warm screen): automatic at sunset/sunrise, or toggled from the notification centre or Super + Shift + N |
 | `curl`, `jq` | Weather in Waybar (from wttr.in, no API key) and sun times for night shift |
-| `pacman-contrib` | `checkupdates` for the Waybar update icon (paru/yay and Flatpak are checked too, if installed) |
+| `pacman-contrib` | `checkupdates` for the Waybar update icon |
+| `shelly` | CachyOS's package manager. The update icon uses it to check and install AUR updates (falls back to paru/yay) |
 | `libnotify` | `notify-send`, used by game mode |
 | `ttf-jetbrains-mono-nerd` | Bar icons. The CSS uses the **Propo** variant |
 
@@ -463,13 +464,13 @@ To place it, add `"custom/weather"` to a preset's module lists in `waybar/layout
 
 ## Updates
 
-`custom/updates` shows a single package icon in Waybar when anything has an update: official repos (via `checkupdates`, which never touches your real package database), the AUR (via paru or yay) and Flatpak. When everything is up to date, the icon disappears.
+`custom/updates` shows a single package icon in Waybar when anything has an update, and disappears when everything is up to date. It checks:
 
-- **Hover** for the counts from each source.
-- **Left-click** to open a terminal that runs paru or yay (or pacman) `-Syu`, then `flatpak update`, and rechecks when it's done.
-- **Right-click** to check again now.
+- **Official repos** with `checkupdates` (pacman-contrib), which uses its own copy of the package database and never touches your real one.
+- **AUR** with Shelly (`shelly list-updates aur --json`), CachyOS's package manager. Without Shelly, it uses paru or yay if either is installed.
+- **Flatpak** with `flatpak remote-ls --updates`.
 
-It checks every 30 minutes.
+**Hover** for the count from each source. **Left-click** to open a terminal that runs `shelly upgrade all`, which updates repo, AUR and Flatpak packages together (or paru/yay/pacman then `flatpak update` without Shelly), then rechecks. **Right-click** to check again now. It checks every 30 minutes.
 
 ## Night shift
 
