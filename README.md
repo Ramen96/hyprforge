@@ -50,7 +50,7 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 │   │   └── *.json                    # One file per theme
 │   └── scripts/
 │       ├── powermenu.sh              # Fuzzel power menu
-│       ├── themepicker.sh            # Live theme picker (fzf in Ghostty)
+│       ├── themepicker.sh            # Look menu: theme + bar layout, live preview (fzf in Ghostty)
 │       ├── wallpicker.sh             # Live wallpaper picker (fzf + chafa in Ghostty)
 │       ├── xdpi.sh                   # Sets XWayland DPI from monitor scale (Steam sizing)
 │       ├── nightshift.sh             # Night shift on/off (hyprsunset)
@@ -58,6 +58,7 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 │       ├── dnd-toggle.sh             # Do not disturb from the notification centre
 │       └── network-toggle.sh         # Networking or Wi-Fi on/off, icon follows the connection
 ├── waybar/
+│   ├── layouts/*.json                # Layout presets (pills, islands, classic, minimal, dock)
 │   ├── config.jsonc
 │   ├── style.css
 │   ├── colors.css                    # GENERATED
@@ -288,7 +289,7 @@ It prints nothing if everything is installed.
 | Super + Shift + S | Region screenshot to the clipboard |
 | Super + Escape | Power menu |
 | Ctrl + Alt + Q | Lock screen |
-| Super + Shift + T | Theme picker (arrows preview live, Enter keeps, Esc reverts) |
+| Super + Shift + T | Look menu: theme, bar preset, style, position, floating (arrows preview live, Enter keeps, Esc reverts) |
 | Super + Shift + G | Toggle game mode (also switches on automatically for Proton games) |
 | Super + W | Wallpaper picker (arrows preview live, Enter keeps, Esc reverts) |
 | Super + H / J / K / L | Move focus left / down / up / right |
@@ -308,15 +309,15 @@ The Waybar power button opens the same power menu as Super + Escape.
 2. On every Hyprland load, `Themes/loader.lua` reads `Themes/<name>.json` with dkjson.
 3. The loader applies the gaps, rounding and border to Hyprland, then writes:
    - `waybar/colors.css`: every colour as `@define-color`
-   - `waybar/shape.css`: rounding, and a transparent or solid bar
-   - `waybar/layout.jsonc`: bar height and margins
+   - `waybar/shape.css`: rounding, plus the preset's style (pills, islands or solid)
+   - `waybar/layout.jsonc`: the layout preset (module placement, position, height, margins)
    - `fuzzel/theme.ini`: colours and border
    - `hypr/hyprlock-theme.conf`: `$name` and `$name_hex` variables
    - `ghostty/theme.conf`: background, foreground and the 16-colour palette
    - `swaync/theme.css`: colours, rounding and border width for notifications
-4. It then reloads Waybar, Ghostty and SwayNC live, and sends `SIGUSR1` to any running Neovim so it re-reads Ghostty's colours.
+4. Each file is only rewritten when its contents change. Then only the apps whose files changed are reloaded: Waybar (only for layout changes, since CSS hot-reloads), Ghostty, Neovim (`SIGUSR1`, so it re-reads Ghostty's colours) and SwayNC.
 
-The picker (Super + Shift + T) writes your choice to `current` and runs `hyprctl reload`. A file watcher (`entr`, started from autostart) also reloads Hyprland whenever you save a theme file. It only watches files that existed when you logged in, so for a brand-new theme, log out and back in before edits apply on save.
+The menu (Super + Shift + T) writes your choice to `current` and calls `hyprctl dispatch 'HyprforgeApplyLook()'`, which re-applies everything without a full Hyprland reload. A file watcher (`entr`, started from autostart) does the same whenever you save a theme file. It only watches files that existed when you logged in, so for a brand-new theme, log out and back in before edits apply on save.
 
 ### Theme format
 
@@ -341,10 +342,6 @@ The picker (Super + Shift + T) writes your choice to `current` and runs `hyprctl
     "gaps_out": 10,
     "border_size": 2
   },
-  "waybar": {
-    "floating": true,
-    "height": 32
-  },
   "terminal": ["#...", "... 16 colours, optional ..."]
 }
 ```
@@ -363,7 +360,7 @@ The picker (Super + Shift + T) writes your choice to `current` and runs `hyprctl
 Notes:
 
 - **Every theme needs every colour.** Waybar errors on an undefined `@colour`.
-- `waybar` is optional. Without it, the bar floats and is 32px tall. A floating bar uses `gaps_out` for its distance from the screen edge.
+- `waybar` is optional and usually left out. Bar layout is chosen from the Super + Shift + T menu (see [Waybar layouts](#waybar-layouts)). A floating bar uses `gaps_out` for its distance from the screen edge.
 - `terminal` is optional. Without it, the 16 terminal colours are built from the roles above, so terminal "blue" and "cyan" both use `accent`.
 - To add a theme, drop a new `.json` into `Themes/` and it appears in the picker.
 
@@ -378,6 +375,43 @@ Notes:
 | Ghostty | ✓ | | Opacity, blur |
 | SwayNC | ✓ | ✓ | Border width |
 | Neovim | ✓ (via Ghostty) | | |
+
+## Waybar layouts
+
+The bar's layout is separate from the colour theme, and you pick both from the same menu. **Super + Shift + T** opens it:
+
+```
+Theme          Crimson
+Corners        theme (6px)
+Bar preset     islands
+Bar style      islands
+Bar position   top
+Bar floating   yes
+```
+
+Pick a line and you get a list for it. The arrow keys preview live, Enter keeps, and Esc undoes and goes back. Esc on the main menu closes it. Bar settings stay put when you change themes.
+
+**Presets** (`waybar/layouts/*.json`) set which modules go left, centre and right, plus a default style, position, floating and height:
+
+| Preset | Arrangement |
+|---|---|
+| `pills` | Workspaces · clock · everything else. Floating pills (the original look) |
+| `islands` | Workspaces · clock + notification bell · everything else, as three islands |
+| `classic` | Workspaces + window title · clock · everything else, as a solid bar docked to the top |
+| `minimal` | Workspaces + clock in the centre, just volume, bell, tray and power on the right |
+| `dock` | Like `islands`, along the bottom |
+
+**Corners** sets the rounding for the whole desktop: windows, Waybar, Fuzzel, the lock screen and notifications. Choose `theme` to use each theme's own rounding, or a fixed value (0 to 24px) that sticks across themes.
+
+**Style:** `pills` gives each module its own background, `islands` gives each section one rounded background, and `solid` makes one continuous bar.
+
+Picking a preset resets style, position and floating to that preset's defaults, so tweak those afterwards. Corners are kept. Your choices are saved in `hypr/Themes/look`, which is git-ignored like `current`.
+
+**Smooth updates:** the menu and the theme-file watcher don't do a full `hyprctl reload`. They call `HyprforgeApplyLook()`, which re-applies the look in place, and the loader only reloads an app when its generated file actually changed. Colour, corner and style changes restyle Waybar in place. Only a change of preset, position or floating restarts Waybar, because the bar has to be rebuilt.
+
+**Order of priority** for each bar setting: the menu, then a theme's own `"waybar"` section (optional, for a theme that should always look a certain way), then the preset.
+
+**New preset:** copy a file in `waybar/layouts/` and rename it, and it appears in the menu. Every module you list needs a definition in `config.jsonc`. Don't put `position`, `height` or the `modules-*` lists in `config.jsonc`, because values there override the presets.
 
 ## Notification centre
 
@@ -424,6 +458,8 @@ Turns off animations, blur, shadows, gaps and rounding, and sets a 1px border. A
 | Grey box with "!" on a notification | The sender gave no icon. Add `-a` and `-i` to its `notify-send` |
 | A panel icon shows as a strange symbol | That glyph isn't in your Nerd Font. Check the code against Nerd Fonts' `glyphnames.json` |
 | Ghostty didn't update | `pkill -USR2 ghostty`, or Ctrl + Shift + comma |
+| Ghostty pops up "Reloaded the configuration" | `app-notifications = no-config-reload` in `config.ghostty` |
+| Look menu changes don't apply | Run `hyprctl dispatch 'HyprforgeApplyLook()'`. If that errors, `hyprctl reload` still works, and the menu falls back to it on its own |
 | Power menu does nothing | `hyprshutdown` isn't installed |
 | Icons show as boxes | Install a Nerd Font. The bar uses `JetBrainsMono Nerd Font Propo` |
 | GTK or Qt apps look unstyled | Check the env lines and gsettings in [App theming](#app-theming-gtk-qt-and-cursor), then log out and back in |

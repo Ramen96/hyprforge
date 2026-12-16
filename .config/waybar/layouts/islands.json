@@ -1,0 +1,25 @@
+{
+  "description": "Floating bar with three rounded islands: workspaces, clock, and everything else.",
+  "style": "islands",
+  "floating": true,
+  "position": "top",
+  "height": 34,
+  "modules-left": [
+    "hyprland/workspaces"
+  ],
+  "modules-center": [
+    "clock",
+    "custom/notification"
+  ],
+  "modules-right": [
+    "network",
+    "pulseaudio",
+    "cpu",
+    "memory",
+    "power-profiles-daemon",
+    "upower",
+    "backlight",
+    "tray",
+    "custom/power"
+  ]
+}

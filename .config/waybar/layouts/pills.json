@@ -1,0 +1,25 @@
+{
+  "description": "Floating bar, every module its own pill. The original look.",
+  "style": "pills",
+  "floating": true,
+  "position": "top",
+  "height": 32,
+  "modules-left": [
+    "hyprland/workspaces"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "network",
+    "pulseaudio",
+    "cpu",
+    "memory",
+    "power-profiles-daemon",
+    "upower",
+    "backlight",
+    "custom/notification",
+    "tray",
+    "custom/power"
+  ]
+}

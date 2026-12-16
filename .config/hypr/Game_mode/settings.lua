@@ -143,4 +143,12 @@ function HyprforgeGameMode(state)
     return hl.dsp.exec_cmd("true")
 end
 
+-- The theme loader can re-apply the look without a full reload (HyprforgeApplyLook).
+-- That would put gaps, blur and rounding back mid-game, so it calls this afterwards.
+function HyprforgeGameModeReapply()
+    if on then
+        apply()
+    end
+end
+
 save_state() -- a reload resets game mode to off, so the file must say so too

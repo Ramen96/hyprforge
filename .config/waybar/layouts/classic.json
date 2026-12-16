@@ -1,0 +1,26 @@
+{
+  "description": "Full-width solid bar docked to the edge, with the focused window's title.",
+  "style": "solid",
+  "floating": false,
+  "position": "top",
+  "height": 30,
+  "modules-left": [
+    "hyprland/workspaces",
+    "hyprland/window"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "network",
+    "pulseaudio",
+    "cpu",
+    "memory",
+    "power-profiles-daemon",
+    "upower",
+    "backlight",
+    "custom/notification",
+    "tray",
+    "custom/power"
+  ]
+}

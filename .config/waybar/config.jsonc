@@ -3,28 +3,21 @@
     "include": ["~/.config/waybar/layout.jsonc"],
     "reload_style_on_change": true,
     "layer": "top",
-    "position": "top",
-    "spacing": 6,
-
-    "modules-left": ["hyprland/workspaces"],
-    "modules-center": ["clock"],
-    "modules-right": [
-        "network",
-        "pulseaudio",
-        "cpu",
-        "memory",
-        "power-profiles-daemon",
-        "upower",
-        "backlight",
-        "custom/notification",
-        "tray",
-        "custom/power"
-    ],
+    // Placement (position, height, margins, spacing, and which modules go where)
+    // comes from the theme's layout preset: see ~/.config/waybar/layouts/.
+    // The theme loader writes it to layout.jsonc. Don't add those keys here:
+    // values in this file win over the included one, so the presets would stop working.
 
     "hyprland/workspaces": {
         "format": "{name}",
         "on-click": "activate",
         "sort-by-number": true
+    },
+
+    "hyprland/window": {
+        "format": "{title}",
+        "max-length": 60,
+        "separate-outputs": true
     },
 
     "clock": {

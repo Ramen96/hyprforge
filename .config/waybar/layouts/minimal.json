@@ -1,0 +1,18 @@
+{
+  "description": "Small floating bar: workspaces and clock in the middle, just the essentials on the right.",
+  "style": "pills",
+  "floating": true,
+  "position": "top",
+  "height": 28,
+  "modules-left": [],
+  "modules-center": [
+    "hyprland/workspaces",
+    "clock"
+  ],
+  "modules-right": [
+    "pulseaudio",
+    "custom/notification",
+    "tray",
+    "custom/power"
+  ]
+}

@@ -18,10 +18,6 @@
     "gaps_out": 12,
     "border_size": 3
   },
-  "waybar": {
-    "floating": true,
-    "height": 32
-  },
   "ghostty": {
     "opacity": 0.80
   },
