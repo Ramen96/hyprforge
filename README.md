@@ -53,7 +53,9 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 │       ├── themepicker.sh            # Look menu: theme + bar layout, live preview (fzf in Ghostty)
 │       ├── wallpicker.sh             # Live wallpaper picker (fzf + chafa in Ghostty)
 │       ├── xdpi.sh                   # Sets XWayland DPI from monitor scale (Steam sizing)
-│       ├── nightshift.sh             # Night shift on/off (hyprsunset)
+│       ├── nightshift.sh             # Night shift: auto at sunset/sunrise, manual toggle
+│       ├── weather.sh                # Weather for Waybar (wttr.in), cached
+│       ├── updates.sh                # Update icon for Waybar: repos + AUR + Flatpak
 │       ├── gamemode-toggle.sh        # Game mode from the notification centre
 │       ├── dnd-toggle.sh             # Do not disturb from the notification centre
 │       └── network-toggle.sh         # Networking or Wi-Fi on/off, icon follows the connection
@@ -122,7 +124,9 @@ Wallpaper: `paru -S awww chafa`. Wallpapers live in `~/Pictures/Wallpapers` (fal
 | `waybar` | Status bar |
 | `fuzzel` | App launcher, clipboard picker, power menu, theme picker |
 | `swaync` | Notifications, plus a slide-out notification centre (Super + N, or the bell in Waybar) with quick toggles, volume and media controls |
-| `hyprsunset` | Night shift (warm screen), toggled from the notification centre or Super + Shift + N |
+| `hyprsunset` | Night shift (warm screen): automatic at sunset/sunrise, or toggled from the notification centre or Super + Shift + N |
+| `curl`, `jq` | Weather in Waybar (from wttr.in, no API key) and sun times for night shift |
+| `pacman-contrib` | `checkupdates` for the Waybar update icon (paru/yay and Flatpak are checked too, if installed) |
 | `libnotify` | `notify-send`, used by game mode |
 | `ttf-jetbrains-mono-nerd` | Bar icons. The CSS uses the **Propo** variant |
 
@@ -425,6 +429,37 @@ Picking a preset resets style, position and floating to that preset's defaults, 
 **Order of priority** for each bar setting: the menu, then a theme's own `"waybar"` section (optional, for a theme that should always look a certain way), then the preset.
 
 **New preset:** copy a file in `waybar/layouts/` and rename it, and it appears in the menu. Every module you list needs a definition in `config.jsonc`. Don't put `position`, `height` or the `modules-*` lists in `config.jsonc`, because values there override the presets.
+
+## Weather
+
+`custom/weather` in Waybar shows an icon for the current conditions (clear, cloudy, rain, snow, storm, fog, with day and night versions) and the temperature. Hover for details (feels-like, high/low, humidity, wind, sunrise and sunset), and click to refresh.
+
+Settings are at the top of `scripts/weather.sh`:
+
+- `LOCATION`: `""` detects your location from your IP address. Set a city or ZIP code to pin it.
+- `UNITS`: `F` or `C`.
+
+Data comes from [wttr.in](https://wttr.in) with no account needed. It's cached in `~/.cache/hyprforge/weather.json` and refreshed every 15 minutes. If you're offline, the last reading stays up for 3 hours, then the module hides.
+
+To place it, add `"custom/weather"` to a preset's module lists in `waybar/layouts/`. For the pills style, also add `#custom-weather` to the shared pill list in `style.css`.
+
+## Updates
+
+`custom/updates` shows a single package icon in Waybar when anything has an update: official repos (via `checkupdates`, which never touches your real package database), the AUR (via paru or yay) and Flatpak. When everything is up to date, the icon disappears.
+
+- **Hover** for the counts from each source.
+- **Left-click** to open a terminal that runs paru or yay (or pacman) `-Syu`, then `flatpak update`, and rechecks when it's done.
+- **Right-click** to check again now.
+
+It checks every 30 minutes.
+
+## Night shift
+
+Night shift turns on at sunset and off at sunrise by itself. The sun times come from the weather data, so they match your location. Without weather data it uses 19:00 and 07:00.
+
+Toggling it by hand (the moon button in the notification centre, or Super + Shift + N) holds until the next sunrise or sunset, then automatic mode takes over again. So turning it off at 9pm keeps it off tonight, and it comes back on tomorrow evening.
+
+Settings are at the top of `scripts/nightshift.sh`: `TEMP` (warmth, default 4000K), `AUTO=0` to only ever use the button, and the fallback times. The loop is started from autostart with `nightshift.sh auto`, and a lock stops it from running twice.
 
 ## Notification centre
 

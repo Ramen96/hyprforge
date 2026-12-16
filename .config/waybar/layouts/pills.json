@@ -8,7 +8,8 @@
     "hyprland/workspaces"
   ],
   "modules-center": [
-    "clock"
+    "clock",
+    "custom/weather"
   ],
   "modules-right": [
     "network",
@@ -18,6 +19,7 @@
     "power-profiles-daemon",
     "upower",
     "backlight",
+    "custom/updates",
     "custom/notification",
     "tray",
     "custom/power"

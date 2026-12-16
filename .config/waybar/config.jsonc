@@ -25,6 +25,25 @@
         "tooltip-format": "<tt><small>{calendar}</small></tt>"
     },
 
+    // Weather from wttr.in (scripts/weather.sh). Click to refresh now.
+    "custom/weather": {
+        "exec": "~/.config/hypr/scripts/weather.sh",
+        "return-type": "json",
+        "interval": 900,
+        "signal": 8,
+        "on-click": "sh -c 'rm -f ~/.cache/hyprforge/weather.json; pkill -RTMIN+8 waybar'"
+    },
+
+    // Pending updates: repos + AUR + Flatpak (scripts/updates.sh). Hidden when up to date.
+    "custom/updates": {
+        "exec": "~/.config/hypr/scripts/updates.sh",
+        "return-type": "json",
+        "interval": 1800,
+        "signal": 9,
+        "on-click": "ghostty --class=com.hyprforge.updates -e ~/.config/hypr/scripts/updates.sh run",
+        "on-click-right": "pkill -RTMIN+9 waybar"
+    },
+
     "network": {
         "format-ethernet": "<span size='x-large'>󰈀</span>",
         "format-wifi": "<span size='x-large'></span>  {essid} {signalStrength}%",
@@ -92,7 +111,8 @@
         "exec": "swaync-client -swb",
         "on-click": "swaync-client -t -sw",
         "on-click-right": "swaync-client -d -sw",
-        "escape": true
+        "escape": true,
+        "restart-interval": 1
     },
 
     "tray": {

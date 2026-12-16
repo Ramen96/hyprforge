@@ -9,10 +9,12 @@
   ],
   "modules-center": [
     "hyprland/workspaces",
-    "clock"
+    "clock",
+    "custom/weather"
   ],
   "modules-right": [
     "pulseaudio",
+    "custom/updates",
     "custom/notification",
     "tray"
   ]
