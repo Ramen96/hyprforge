@@ -47,20 +47,11 @@ hl.window_rule({
 	float = true,
 })
 
--- Theme picker (Super+Shift+T): small floating window, centred
+-- Look menu (Super+Shift+T, and Super+W for its wallpaper page): floating,
+-- centred, with room for the wallpaper preview
 hl.window_rule({
 	name = "float-themepicker",
 	match = { class = "^com\\.hyprforge\\.themepicker$" },
-
-	float = true,
-	center = true,
-	size = "400 500",
-})
-
--- Wallpaper picker (Super+W): floating, centred, room for the preview
-hl.window_rule({
-	name = "float-wallpicker",
-	match = { class = "^com\\.hyprforge\\.wallpicker$" },
 
 	float = true,
 	center = true,

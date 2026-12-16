@@ -1,13 +1,15 @@
 #!/bin/sh
-# Live wallpaper picker: arrow keys preview, Enter keeps, Esc reverts.
-# Runs inside a floating Ghostty window (see the keybind in Keybindings/apps.lua).
+# Wallpaper page of the look menu (Super+Shift+T > Wallpaper, or Super+W to open the
+# look menu straight on this page). Same keys as every other page:
+#   j / k     preview the wallpaper live      / search
+#   l, Enter  keep it                         h, q or Esc   back (puts the old one back)
 #
-# If the active theme is "Wallpaper", the theme follows the preview too: stop on a
+# If the active theme is "Wallpaper", the colours follow the preview too: stop on a
 # wallpaper for a moment and the desktop takes its colours. Enter keeps them, Esc
 # puts the old wallpaper and colours back.
 
-# fzf runs previews with $SHELL. Force sh, since fish can't read ${VAR} syntax.
-export SHELL=/bin/sh
+scripts=$(dirname "$(realpath "$0")")
+. "$scripts/vfzf.sh"
 
 walldir="$HOME/Pictures/Wallpapers"
 [ -d "$walldir" ] || walldir="$HOME/Pictures"
@@ -15,7 +17,7 @@ walldir="$HOME/Pictures/Wallpapers"
 state="$HOME/.cache/hyprforge/wallpaper"
 mkdir -p "$(dirname "$state")"
 themes="$HOME/.config/hypr/Themes"
-gen="$HOME/.config/hypr/scripts/wallpaper-theme.py"
+gen="$scripts/wallpaper-theme.py"
 run="${XDG_RUNTIME_DIR:-/tmp}/hyprforge-wallpicker"   # .pending and .lock
 self=$(realpath "$0")
 
@@ -50,18 +52,26 @@ if [ "$1" = "preview" ]; then
 fi
 
 orig=$(cat "$state" 2>/dev/null)
-
-choice=$(find "$walldir" -maxdepth 2 -type f \
+list=$(find "$walldir" -maxdepth 2 -type f \
         \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.gif' \) \
-        | sort | fzf \
-    --prompt="Wallpaper > " \
-    --layout=reverse \
-    --no-info \
-    --cycle \
+        | sort)
+if [ -z "$list" ]; then
+    printf 'No wallpapers in %s\nPut some images there and try again.\n\nPress any key.' "$walldir"
+    read -r _ 2>/dev/null
+    exit 0
+fi
+# start on the current wallpaper
+start=$(printf '%s\n' "$list" | grep -nxF "$orig" | cut -d: -f1)
+[ -n "$start" ] || start=1
+
+choice=$(printf '%s\n' "$list" | vfzf \
+    --prompt="Wallpaper / " \
+    --header="j/k preview  ·  / search  ·  Enter keep  ·  Esc back" \
     --delimiter / \
     --with-nth -1 \
     --preview 'printf "\033_Ga=d,d=A\033\\\\"; chafa -f kitty --animate=off --size=${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES} {}' \
     --preview-window 'right,65%,border-left' \
+    --bind "load:pos($start)" \
     --bind "focus:execute-silent('$self' preview {})")
 
 if [ -n "$choice" ]; then

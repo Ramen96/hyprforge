@@ -63,9 +63,10 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 │   └── scripts/
 │       ├── powermenu.sh              # Fuzzel power menu
 │       ├── keybinds.sh               # Keybind cheat sheet (Super + /), built from hyprctl binds
-│       ├── themepicker.sh            # Look menu: theme + bar layout, live preview (fzf in Ghostty)
+│       ├── themepicker.sh            # Look menu: wallpaper, theme, apps, icons, bar, live preview (fzf in Ghostty)
+│       ├── vfzf.sh                   # The look menu's shared vim-style fzf keys (sourced)
 │       ├── wallpaper-theme.py        # Makes the Wallpaper theme from an image (GENERATED Themes/Wallpaper.json)
-│       ├── wallpicker.sh             # Live wallpaper picker (fzf + chafa in Ghostty)
+│       ├── wallpicker.sh             # The look menu's Wallpaper page (fzf + chafa)
 │       ├── xdpi.sh                   # Sets XWayland DPI from monitor scale (Steam sizing)
 │       ├── nightshift.sh             # Night shift: auto at sunset/sunrise, manual toggle
 │       ├── weather.sh                # Weather for Waybar (wttr.in), cached
@@ -113,7 +114,7 @@ sudo pacman -S --needed \
   bluez bluez-utils blueman \
   upower power-profiles-daemon polkit \
   ttf-jetbrains-mono-nerd \
-  plasma-integration breeze breeze-gtk kde-gtk-config breeze-icons papirus-icon-theme \
+  plasma-integration breeze breeze-gtk breeze-icons papirus-icon-theme \
   nautilus gvfs mission-center
 ```
 
@@ -192,7 +193,6 @@ Wallpaper: `paru -S awww chafa`. Wallpapers live in `~/Pictures/Wallpapers` (fal
 |---|---|
 | `plasma-integration` | KDE styling for Qt apps such as Kate and Okular (`QT_QPA_PLATFORMTHEME=kde`) |
 | `breeze-gtk` | GTK side of the shared Breeze style. Colours come from the `apps` target |
-| `kde-gtk-config` | Its `colorreload-gtk-module` lets running GTK3 apps change colour live |
 | `plasma-workspace` | `plasma-apply-colorscheme`, which applies the app colour scheme for Qt apps (installed with KDE) |
 | `papirus-icon-theme` | App icons (Papirus), with folder colours matched to the theme by the `icons` target |
 | `breeze-icons` | Fallback icons, and the "breeze" choice in the menu |
@@ -238,7 +238,7 @@ The Neovim config (LazyVim) lives in `.config/nvim`. It takes its colours from G
 | Package | Used for |
 |---|---|
 | `awww` | Wallpaper daemon with animated transitions (successor to swww) |
-| `chafa` | Image previews in the wallpaper picker (Super + W), an fzf picker in Ghostty |
+| `chafa` | Wallpaper pictures in the look menu (Super + Shift + T, or Super + W for its Wallpaper page) |
 | `python`, `imagemagick` | The Wallpaper theme: `scripts/wallpaper-theme.py` reads the image with ImageMagick. Python's standard library is all it needs |
 
 ### Optional
@@ -267,9 +267,7 @@ Pick it from **Super + Shift + T → Apps**:
 
 Notes:
 
-- **What updates live:** Qt apps (Dolphin, Kate) and GTK3 apps change colour as soon as you switch themes. GTK4 and libadwaita apps (Nautilus, Mission Center) switch between dark and light live, but **take new colours the next time they open**. GTK4 reads its `gtk.css` only once, at startup, so there's no way to push colours into a running GTK4 app.
-- GTK3's live updates use KDE's `colorreload-gtk-module` (from `kde-gtk-config`), the same one Plasma uses. The `apps` target adds it to `gtk-modules` in `~/.config/gtk-3.0/settings.ini` and leaves the rest of that file alone. GTK3 apps that were already open when it was added need one restart.
-- Qt apps are told about new colours with KDE's "palette changed" signal, sent after every apply.
+- Apps that are already open may keep their old colours until you reopen them.
 - `kdeglobals` is shared with Plasma, so if you log into a Plasma session, it uses the same app colours.
 - The generated files (`gtk-3.0/colors.css`, `gtk.css`, `gtk-4.0/*`, `~/.local/share/color-schemes/Hyprforge*.colors`) live outside the repo and are rewritten on every apply.
 
@@ -356,8 +354,8 @@ The main binds:
 | Super + P | Pseudotile |
 | Super + 1 … 0 | Go to workspace 1–10 (add Shift to move the window there) |
 | Super + \` | Toggle scratchpad (add Shift to send the window there) |
-| Super + Shift + T | Look menu: theme, corners, terminal opacity, app colours, icons, folder colour, bar preset, style, position, floating (arrows preview live, Enter keeps, Esc reverts) |
-| Super + W | Wallpaper picker (arrows preview live, Enter keeps, Esc reverts) |
+| Super + Shift + T | Look menu: wallpaper, theme, corners, terminal opacity, app colours, icons, folder colour, bar preset, style, position, floating (j/k preview live, Enter keeps, Esc goes back and reverts) |
+| Super + W | Look menu, opened on its Wallpaper page |
 | Super + V | Clipboard history |
 | Super + Shift + S | Region screenshot to the clipboard |
 | Super + N | Notification centre (SwayNC) |
@@ -456,7 +454,7 @@ Notes:
 
 Pick **Wallpaper** at the top of the theme list (**Super + Shift + T → Theme**) and the whole desktop takes its colours from your wallpaper.
 
-While it's the active theme, the wallpaper picker (**Super + W**) previews the colours too: stop on a wallpaper for a moment and the desktop takes its colours, Enter keeps them, Esc puts the old wallpaper and colours back. Scrolling quickly past wallpapers doesn't rebuild for each one, only for the one you stop on.
+While it's the active theme, the look menu's Wallpaper page (or **Super + W**) previews the colours too: stop on a wallpaper for a moment and the desktop takes its colours, Enter keeps them, Esc puts the old wallpaper and colours back. Scrolling quickly past wallpapers doesn't rebuild for each one, only for the one you stop on.
 
 `scripts/wallpaper-theme.py` writes `Themes/Wallpaper.json`, an ordinary theme file (git-ignored), and the loader applies it like any other theme. It does one job, image in and theme out, so you can also run it by hand:
 
@@ -567,7 +565,7 @@ Settings are at the top of `scripts/nightshift.sh`: `TEMP` (warmth, default 4000
 Super + N (or the bell in Waybar) slides out SwayNC's control centre:
 
 - **Quick toggles:** night shift, game mode, Do not disturb and network. The network button adapts: on Ethernet it shows an Ethernet icon and turns networking on and off, on Wi-Fi it shows a Wi-Fi icon and toggles the Wi-Fi radio. The loader sets the right icon at login and on every reload, so `swaync/config.json` may show that one label changing in `git status`. They light up in your theme's accent colours when on.
-- **Shortcuts:** screenshot, theme picker, wallpaper picker and power menu.
+- **Shortcuts:** screenshot, look menu, the look menu's Wallpaper page and power menu.
 - **Volume:** a master slider, plus per-app volumes.
 - **Media:** the player card for whatever's playing. It hides itself when nothing is.
 - **Notifications:** the history, with a Clear all button.

@@ -65,7 +65,7 @@
         },
         {
           "label": "\uf03e",
-          "command": "sh -c 'swaync-client -cp; ghostty --class=com.hyprforge.wallpicker -e ~/.config/hypr/scripts/wallpicker.sh'"
+          "command": "sh -c 'swaync-client -cp; ghostty --class=com.hyprforge.themepicker -e ~/.config/hypr/scripts/themepicker.sh wallpaper'"
         },
         {
           "label": "\uf011",

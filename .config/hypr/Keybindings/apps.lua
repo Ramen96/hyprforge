@@ -14,12 +14,12 @@ hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("~/.config/hypr/scripts/powermen
 hl.bind(
 	mainMod .. " + SHIFT + T",
 	hl.dsp.exec_cmd("ghostty --class=com.hyprforge.themepicker -e ~/.config/hypr/scripts/themepicker.sh"),
-	{ description = "Look: Look menu (theme, corners, apps, icons, bar)" }
+	{ description = "Look: Look menu (wallpaper, theme, corners, apps, icons, bar)" }
 )
 hl.bind(
 	mainMod .. " + W",
-	hl.dsp.exec_cmd("ghostty --class=com.hyprforge.wallpicker -e ~/.config/hypr/scripts/wallpicker.sh"),
-	{ description = "Look: Wallpaper picker" }
+	hl.dsp.exec_cmd("ghostty --class=com.hyprforge.themepicker -e ~/.config/hypr/scripts/themepicker.sh wallpaper"),
+	{ description = "Look: Look menu, on the wallpaper page" }
 )
 hl.bind(
 	mainMod .. " + slash",

@@ -2,6 +2,7 @@
 # hyprforge look picker (Super+Shift+T). Runs inside a floating Ghostty window.
 #
 # Main menu: pick what to change, then pick a value.
+#   - Wallpaper        the wallpaper page (wallpicker.sh). Super+W opens the menu here
 #   - Theme            colours, opacity and default corners (Themes/*.json). "Wallpaper"
 #                      is made from the current wallpaper by wallpaper-theme.py
 #   - Corners          rounding for the whole desktop, or the theme's own
@@ -14,12 +15,8 @@
 #   - Bar style        pills | islands | solid
 #   - Bar position     top | bottom
 #   - Bar floating     yes | no
-# Vim-style keys in every list:
-#   j / k  (or arrows)   move, previewing live      g / G   first / last
-#   l or Enter           select                      h, q or Esc   back (undoes the preview)
-#   /                    search: type to filter, Enter picks the top match,
-#                        Esc clears the search and returns to j/k mode
-# Esc (or h / q) on the main menu closes the picker. Needs fzf 0.59 or newer.
+# Vim-style keys in every list (vfzf.sh): j/k move and preview, l or Enter select,
+# h/q/Esc back (undoes the preview), / search. Esc on the main menu closes it.
 #
 # Corners, terminal opacity, app colours and bar settings are saved in Themes/look (JSON) and apply on top of
 # whatever theme is active, so they stay put when you switch themes.
@@ -27,25 +24,14 @@
 # Changes are applied with HyprforgeApplyLook() (defined in Themes/loader.lua)
 # instead of a full Hyprland reload, so previews don't make the screen jump.
 
-# fzf runs its commands with $SHELL; fish can't run them
-export SHELL=/bin/sh
+scripts=$(dirname "$(realpath "$0")")
+. "$scripts/vfzf.sh"
 
 dir="$HOME/.config/hypr/Themes"
 layouts="$HOME/.config/waybar/layouts"
 bar="$dir/look"
 self=$(realpath "$0")
 wallstate="$HOME/.cache/hyprforge/wallpaper"   # written by wallpicker.sh
-
-# fzf with vim-style navigation. The search box starts hidden; / shows it and frees
-# the letter keys for typing, Esc hides it again (or goes back if it's already hidden).
-VIM_KEYS="j,k,g,G,l,h,q,/"
-vfzf() {
-    fzf --layout=reverse --no-info --cycle --no-input \
-        --bind "j:down,k:up,g:first,G:last,l:accept,h:abort,q:abort" \
-        --bind "/:show-input+unbind($VIM_KEYS)" \
-        --bind "esc:clear-query+transform:if [ \"\$FZF_INPUT_STATE\" = hidden ]; then echo abort; else echo 'hide-input+rebind($VIM_KEYS)'; fi" \
-        "$@"
-}
 
 [ -s "$bar" ] || echo '{}' > "$bar"
 
@@ -54,6 +40,14 @@ reload() {
     hyprctl dispatch 'HyprforgeApplyLook()' 2>/dev/null | grep -q '^ok' \
         || hyprctl reload > /dev/null
 }
+
+# --- called by fzf for the main menu's picture: the current wallpaper ---
+if [ "$1" = "show-wallpaper" ]; then
+    w=$(cat "$wallstate" 2>/dev/null)
+    [ -f "$w" ] || exit 0
+    printf '\033_Ga=d,d=A\033\\'
+    exec chafa -f kitty --animate=off --size="${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES}" "$w"
+fi
 
 # --- called by fzf for live previews: themepicker.sh set <key> <value> ---
 if [ "$1" = "set" ]; then
@@ -128,7 +122,7 @@ choose() {
     pick=$(printf '%s\n' "$opts" | vfzf \
         --prompt="$key / " \
         --header="j/k preview  ·  / search  ·  Enter keep  ·  Esc back" \
-        --bind "start:pos($start)" \
+        --bind "load:pos($start)" \
         --bind "focus:execute-silent('$self' set '$key' {})")
 
     if [ -n "$pick" ]; then
@@ -172,13 +166,20 @@ corners() {
     jq -r 'if has("rounding") then .rounding|tostring else "theme" end' "$bar"
 }
 
+# Super+W: open straight on the wallpaper page; leaving it closes the window
+if [ "$1" = "wallpaper" ]; then
+    exec "$scripts/wallpicker.sh"
+fi
+
 while :; do
     theme=$(cat "$dir/current")
+    wall=$(cat "$wallstate" 2>/dev/null)
     c=$(corners)
     [ "$c" = "theme" ] && c_show="theme ($(jq -r '.hyprland.rounding' "$dir/$theme.json")px)" || c_show="${c}px"
     o=$(term_opacity)
     [ "$o" = "theme" ] && o_show="theme ($(jq -r '((.ghostty.opacity // 0.9) * 100 | round | tostring) + "%"' "$dir/$theme.json"))" || o_show="$o"
     menu=$(printf '%s\t%-14s %s\n' \
+        wallpaper "Wallpaper"   "$(basename "${wall:-none}")" \
         theme    "Theme"        "$theme" \
         rounding "Corners"      "$c_show" \
         terminal_opacity "Term opacity" "$o_show" \
@@ -194,9 +195,13 @@ while :; do
         --prompt="Look / " \
         --delimiter='\t' --with-nth=2.. \
         --header="j/k move  ·  / search  ·  Enter change  ·  Esc close" \
+        --preview "'$self' show-wallpaper" \
+        --preview-window 'right,55%,border-left' \
         | cut -f1)
 
     case "$sel" in
+        wallpaper)
+            "$scripts/wallpicker.sh" ;;
         theme)
             # "Wallpaper" first (once there's a wallpaper to make it from), then the rest
             { [ -s "$wallstate" ] && echo Wallpaper
