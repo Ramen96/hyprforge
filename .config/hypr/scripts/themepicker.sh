@@ -7,6 +7,8 @@
 #   - Term opacity     Ghostty's background opacity, or the theme's own
 #   - Apps             GTK + Qt app colours: match the desktop theme, theme accent on
 #                      dark greys, or any installed KDE colour scheme (Breeze Dark, ...)
+#   - Icons            papirus (with coloured folders) | breeze, for GTK and Qt apps
+#   - Folders          Papirus folder colour: auto (closest to the theme's accent) or fixed
 #   - Bar preset       module arrangement (waybar/layouts/*.json)
 #   - Bar style        pills | islands | solid
 #   - Bar position     top | bottom
@@ -59,10 +61,10 @@ if [ "$1" = "set" ]; then
             echo "$val" > "$dir/current" ;;
         layout)
             # A new preset starts clean: drop style/position/floating tweaks, keep corners
-            jq --arg v "$val" '{layout: $v} + (with_entries(select(.key == "rounding" or .key == "terminal_opacity" or .key == "apps")))' \
+            jq --arg v "$val" '{layout: $v} + (with_entries(select(.key == "rounding" or .key == "terminal_opacity" or .key == "apps" or .key == "icons" or .key == "folders")))' \
                 "$bar" > "$bar.tmp" && mv "$bar.tmp" "$bar" ;;
-        apps)
-            jq --arg v "$val" '.apps = $v' "$bar" > "$bar.tmp" && mv "$bar.tmp" "$bar" ;;
+        apps|icons|folders)
+            jq --arg k "$key" --arg v "$val" '.[$k] = $v' "$bar" > "$bar.tmp" && mv "$bar.tmp" "$bar" ;;
         terminal_opacity)
             if [ "$val" = "theme" ]; then
                 jq 'del(.terminal_opacity)' "$bar" > "$bar.tmp"
@@ -136,6 +138,16 @@ apps_value() {
     jq -r '.apps // "match"' "$bar"
 }
 
+# Icons and folder colour
+icons_value()   { jq -r '.icons // "papirus"' "$bar"; }
+folders_value() { jq -r '.folders // "auto"' "$bar"; }
+folder_choices() {
+    printf 'auto\n'
+    printf '%s\n' adwaita black blue bluegrey breeze brown carmine cyan darkcyan deeporange \
+        green grey indigo magenta nordic orange palebrown paleorange pink red teal violet \
+        white yaru yellow
+}
+
 # Installed KDE colour schemes (minus the ones hyprforge generates itself)
 app_choices() {
     printf 'match\naccent\n'
@@ -164,6 +176,8 @@ while :; do
         rounding "Corners"      "$c_show" \
         terminal_opacity "Term opacity" "$o_show" \
         apps     "Apps"         "$(apps_value)" \
+        icons    "Icons"        "$(icons_value)" \
+        folders  "Folders"      "$(folders_value)" \
         layout   "Bar preset"   "$(bar_value layout)" \
         style    "Bar style"    "$(bar_value style)" \
         position "Bar position" "$(bar_value position)" \
@@ -180,6 +194,10 @@ while :; do
             ls "$dir"/*.json | xargs -n1 basename | sed 's/\.json$//' | choose theme "$theme" ;;
         apps)
             app_choices | choose apps "$(apps_value)" ;;
+        icons)
+            printf 'papirus\nbreeze\n' | choose icons "$(icons_value)" ;;
+        folders)
+            folder_choices | choose folders "$(folders_value)" ;;
         terminal_opacity)
             printf 'theme\n100%%\n95%%\n90%%\n85%%\n80%%\n75%%\n70%%\n' | choose terminal_opacity "$(term_opacity)" ;;
         rounding)

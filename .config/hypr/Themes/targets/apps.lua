@@ -353,6 +353,7 @@ return function(ctx)
 	a:close()
 
 	local dark = luminance(s.Window.BackgroundNormal) < 0.5
+	ctx.apps_dark = dark -- the icons target picks a matching (dark/light) icon variant
 	if gtk_changed then
 		os.execute(("(gsettings set org.gnome.desktop.interface gtk-theme 'Breeze'; " ..
 			"gsettings set org.gnome.desktop.interface color-scheme '%s') >/dev/null 2>&1 &")

@@ -55,7 +55,8 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 │   │   │   ├── hyprlock.lua
 │   │   │   ├── ghostty.lua           # also nudges Neovim
 │   │   │   ├── swaync.lua
-│   │   │   └── apps.lua              # GTK + Qt app colours (one shared KDE colour scheme)
+│   │   │   ├── apps.lua              # GTK + Qt app colours (one shared KDE colour scheme)
+│   │   │   └── icons.lua             # GTK + Qt icon theme, Papirus folders in the accent colour
 │   │   ├── current                   # Name of the active theme (plain text)
 │   │   └── *.json                    # One file per theme
 │   └── scripts/
@@ -189,7 +190,8 @@ Wallpaper: `paru -S awww chafa`. Wallpapers live in `~/Pictures/Wallpapers` (fal
 | `archlinux-xdg-menu` | Fixes Dolphin's empty "Open with" menu (`XDG_MENU_PREFIX=arch-`) |
 | `breeze-gtk` | GTK side of the shared Breeze style. Colours come from the `apps` target |
 | `plasma-workspace` | `plasma-apply-colorscheme`, which applies the app colour scheme for Qt apps (installed with KDE) |
-| `breeze-icons` | Icon theme (`breeze`) |
+| `papirus-icon-theme` | App icons (Papirus), with folder colours matched to the theme by the `icons` target |
+| `breeze-icons` | Fallback icons, and the "breeze" choice in the menu |
 | `breeze` | Cursor theme (`breeze_cursors`) and the Qt widget style |
 | `dolphin` | File manager |
 
@@ -259,12 +261,21 @@ hl.env("XCURSOR_THEME", "breeze_cursors")
 hl.env("XCURSOR_SIZE", "24")
 ```
 
-**Autostart** (icons and cursor; colours are handled by the `apps` target):
+**Autostart** (cursor only; colours and icons are handled by the `apps` and `icons` targets):
 
 ```lua
-hl.exec_cmd("gsettings set org.gnome.desktop.interface icon-theme 'breeze'")
 hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme 'breeze_cursors'")
 ```
+
+### Icons
+
+**Super + Shift + T → Icons / Folders** sets one icon theme for both GTK and Qt apps:
+
+- **papirus** (default): Papirus icons, with **folders coloured to match the theme**. The `icons` target picks the closest of Papirus's 25 folder colours to the theme's accent: cyan for Lagoon, deep orange for Volcano, violet for Nebula, and so on. It builds a tiny user icon theme, `~/.local/share/icons/Hyprforge`, that inherits Papirus-Dark or Papirus-Light (whichever suits the app colours) and only swaps the folder icons, so nothing in `/usr` is touched and no `sudo` is needed.
+- **breeze**: KDE's Breeze icons, dark or light, without folder colours.
+- **Folders:** `auto` follows the theme. Pick a colour (teal, orange, violet, …) to keep it fixed across themes.
+
+Open apps show the new icons after a restart.
 
 To test it, open a GTK app (Bluetooth Manager or Volume Control) and a Qt app (Dolphin), then switch Apps in the menu and reopen the GTK app.
 
@@ -360,7 +371,8 @@ Wallpaper: `paru -S awww chafa`. Wallpapers live in `~/Pictures/Wallpapers` (fal
 | `archlinux-xdg-menu` | Fixes Dolphin's empty "Open with" menu (`XDG_MENU_PREFIX=arch-`) |
 | `breeze-gtk` | GTK side of the shared Breeze style. Colours come from the `apps` target |
 | `plasma-workspace` | `plasma-apply-colorscheme`, which applies the app colour scheme for Qt apps (installed with KDE) |
-| `breeze-icons` | Icon theme (`breeze`) |
+| `papirus-icon-theme` | App icons (Papirus), with folder colours matched to the theme by the `icons` target |
+| `breeze-icons` | Fallback icons, and the "breeze" choice in the menu |
 | `breeze` | Cursor theme (`breeze_cursors`) and the Qt widget style |
 | `dolphin` | File manager |
 
@@ -476,7 +488,7 @@ It prints nothing if everything is installed.
 | Super + Shift + S | Region screenshot to the clipboard |
 | Super + Escape | Power menu |
 | Ctrl + Alt + Q | Lock screen |
-| Super + Shift + T | Look menu: theme, corners, terminal opacity, app colours, bar preset, style, position, floating (arrows preview live, Enter keeps, Esc reverts) |
+| Super + Shift + T | Look menu: theme, corners, terminal opacity, app colours, icons, folder colour, bar preset, style, position, floating (arrows preview live, Enter keeps, Esc reverts) |
 | Super + Shift + G | Toggle game mode (also switches on automatically for Proton games) |
 | Super + W | Wallpaper picker (arrows preview live, Enter keeps, Esc reverts) |
 | Super + H / J / K / L | Move focus left / down / up / right |
@@ -505,6 +517,7 @@ The Waybar power button opens the same power menu as Super + Escape.
    | `ghostty.lua` | `ghostty/theme.conf` (colours, opacity, blur, palette) | Ghostty, then Neovim (`SIGUSR1`) |
    | `swaync.lua` | `swaync/theme.css`, plus the network button icon | SwayNC |
    | `apps.lua` | KDE colour scheme → `kdeglobals` (Qt), plus GTK3/GTK4 `colors.css` | Qt live, GTK on app restart |
+   | `icons.lua` | `~/.local/share/icons/Hyprforge` (Papirus + coloured folders), set for GTK and Qt | apps on restart |
 
 4. Targets only rewrite a file when its contents change, and only reload their app when they did. A target that crashes is reported in a notification, and the other targets still run.
 
@@ -579,6 +592,8 @@ Theme          Crimson
 Corners        theme (6px)
 Term opacity   theme (90%)
 Apps           match
+Icons          papirus
+Folders        auto
 Bar preset     islands
 Bar style      islands
 Bar position   top
