@@ -84,11 +84,14 @@ return function(ctx)
 		return "#" .. (m:match("/(.+)$") or m)
 	end
 
-	local ids = {}
-	for _, sec in pairs(sections) do
-		for _, m in ipairs(sec) do
+	-- ids:  every module, including those tucked inside a group drawer (they carry
+	--       the "drawer-child" class), for rules that apply to all of them
+	-- tops: only what sits directly on the bar (a group counts as one), the pills
+	local ids, tops = {}, {}
+	for _, name in ipairs({ "left", "center", "right" }) do
+		for _, m in ipairs(sections[name]) do
 			table.insert(ids, "window#waybar " .. css_id(m))
-			-- modules tucked inside a group drawer carry the "drawer-child" class
+			table.insert(tops, css_id(m)) -- plain ids, so style.css's hover and tray rules still win
 			if m:match("^group/") then
 				table.insert(ids, "window#waybar .drawer-child")
 			end
@@ -124,9 +127,10 @@ return function(ctx)
 			shape:write(all .. " { background: transparent; }\n")
 		end
 	else
-		-- pills: every module is its own pill (style.css draws them)
-		if outline ~= "" and #ids > 0 then
-			shape:write(all .. " { " .. outline .. " }\n")
+		-- pills: everything directly on the bar is its own pill. A group drawer is one
+		-- pill, and the modules inside it sit on it rather than getting pills of their own.
+		if #tops > 0 then
+			shape:write(table.concat(tops, ",\n") .. " { background: @bar; " .. outline .. " }\n")
 		end
 		if floating then
 			shape:write("window#waybar { background: transparent; border-radius: 0; }\n")

@@ -18,9 +18,14 @@ tooltip label {
 }
 
 
-/* Shared pill look */
+/* Every module: text colour and breathing room. The pill backgrounds come from
+   shape.css (generated), which knows which modules sit directly on the bar and
+   which are tucked inside a group drawer, so a group is always one pill. */
 #workspaces,
+#window,
 #clock,
+#custom-weather,
+#custom-updates,
 #network,
 #pulseaudio,
 #cpu,
@@ -31,7 +36,6 @@ tooltip label {
 #tray,
 #custom-notification,
 #custom-power {
-    background: @bar;
     color: @fg;
     padding: 0 12px;
 }

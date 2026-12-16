@@ -428,7 +428,7 @@ The menu (Super + Shift + T) writes your choice to `current` and calls `hyprctl 
 | Colour | Used for |
 |---|---|
 | `bg` | Backgrounds, and the docked bar |
-| `surface` | Waybar pills, the hyprlock input box |
+| `surface` | Waybar pills (unless the theme sets `bar`), the hyprlock input box |
 | `overlay` | Hover states, selections |
 | `fg` / `muted` | Main and secondary text |
 | `accent` | Active border, active workspace, clock |
@@ -538,7 +538,7 @@ This needs fzf 0.59 or newer (`fzf --version`). Bar settings stay put when you c
 
 **Term opacity** sets Ghostty's background opacity for every theme (70–100%), or `theme` to use each theme's own. Below 100%, Hyprland's blur shows through.
 
-**Style:** `pills` gives each module its own background, `islands` gives each section one rounded background, and `solid` makes one continuous bar.
+**Style:** `pills` gives each module its own background, `islands` gives each section one rounded background, and `solid` makes one continuous bar. In `pills`, a group drawer such as `group/system` counts as one module: it's one pill, and the modules that slide out sit inside it. The pill backgrounds are generated into `shape.css` from the preset's module lists, so any module you add to a preset gets a pill automatically. `style.css` only sets each module's text colour and padding.
 
 Picking a preset resets style, position and floating to that preset's defaults, so tweak those afterwards. Corners and terminal opacity are kept. Your choices are saved in `hypr/Themes/look`, which is git-ignored like `current`.
 
@@ -559,7 +559,7 @@ Settings are at the top of `scripts/weather.sh`:
 
 Data comes from [wttr.in](https://wttr.in) with no account needed. It's cached in `~/.cache/hyprforge/weather.json` and refreshed every 15 minutes. If you're offline, the last reading stays up for 3 hours, then the module hides.
 
-To place it, add `"custom/weather"` to a preset's module lists in `waybar/layouts/`. For the pills style, also add `#custom-weather` to the shared pill list in `style.css`.
+To place it, add `"custom/weather"` to a preset's module lists in `waybar/layouts/`.
 
 ## Updates
 
