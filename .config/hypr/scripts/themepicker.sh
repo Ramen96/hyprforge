@@ -2,7 +2,8 @@
 # hyprforge look picker (Super+Shift+T). Runs inside a floating Ghostty window.
 #
 # Main menu: pick what to change, then pick a value.
-#   - Theme            colours, opacity and default corners (Themes/*.json)
+#   - Theme            colours, opacity and default corners (Themes/*.json). "Wallpaper"
+#                      is made from the current wallpaper by wallpaper-theme.py
 #   - Corners          rounding for the whole desktop, or the theme's own
 #   - Term opacity     Ghostty's background opacity, or the theme's own
 #   - Apps             GTK + Qt app colours: match the desktop theme, theme accent on
@@ -33,6 +34,7 @@ dir="$HOME/.config/hypr/Themes"
 layouts="$HOME/.config/waybar/layouts"
 bar="$dir/look"
 self=$(realpath "$0")
+wallstate="$HOME/.cache/hyprforge/wallpaper"   # written by wallpicker.sh
 
 # fzf with vim-style navigation. The search box starts hidden; / shows it and frees
 # the letter keys for typing, Esc hides it again (or goes back if it's already hidden).
@@ -58,6 +60,11 @@ if [ "$1" = "set" ]; then
     key="$2"; val="$3"
     case "$key" in
         theme)
+            # The Wallpaper theme is rebuilt from the current wallpaper each time it's
+            # picked, in case the wallpaper changed while another theme was active
+            if [ "$val" = "Wallpaper" ]; then
+                "$HOME/.config/hypr/scripts/wallpaper-theme.py" "$(cat "$wallstate")" || exit 0
+            fi
             echo "$val" > "$dir/current" ;;
         layout)
             # A new preset starts clean: drop style/position/floating tweaks, keep corners
@@ -191,7 +198,10 @@ while :; do
 
     case "$sel" in
         theme)
-            ls "$dir"/*.json | xargs -n1 basename | sed 's/\.json$//' | choose theme "$theme" ;;
+            # "Wallpaper" first (once there's a wallpaper to make it from), then the rest
+            { [ -s "$wallstate" ] && echo Wallpaper
+              ls "$dir"/*.json | xargs -n1 basename | sed 's/\.json$//' | grep -vx Wallpaper
+            } | choose theme "$theme" ;;
         apps)
             app_choices | choose apps "$(apps_value)" ;;
         icons)

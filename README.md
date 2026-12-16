@@ -10,6 +10,7 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 - [Install](#install)
 - [Keybinds](#keybinds)
 - [Theme system](#theme-system)
+- [Wallpaper theme](#wallpaper-theme)
 - [Game mode](#game-mode)
 - [Troubleshooting](#troubleshooting)
 - [Credits](#credits)
@@ -63,6 +64,7 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 │       ├── powermenu.sh              # Fuzzel power menu
 │       ├── keybinds.sh               # Keybind cheat sheet (Super + /), built from hyprctl binds
 │       ├── themepicker.sh            # Look menu: theme + bar layout, live preview (fzf in Ghostty)
+│       ├── wallpaper-theme.py        # Makes the Wallpaper theme from an image (GENERATED Themes/Wallpaper.json)
 │       ├── wallpicker.sh             # Live wallpaper picker (fzf + chafa in Ghostty)
 │       ├── xdpi.sh                   # Sets XWayland DPI from monitor scale (Steam sizing)
 │       ├── nightshift.sh             # Night shift: auto at sunset/sunrise, manual toggle
@@ -236,6 +238,7 @@ The Neovim config (LazyVim) lives in `.config/nvim`. It takes its colours from G
 |---|---|
 | `awww` | Wallpaper daemon with animated transitions (successor to swww) |
 | `chafa` | Image previews in the wallpaper picker (Super + W), an fzf picker in Ghostty |
+| `python`, `imagemagick` | The Wallpaper theme: `scripts/wallpaper-theme.py` reads the image with ImageMagick. Python's standard library is all it needs |
 
 ### Optional
 
@@ -445,6 +448,27 @@ Notes:
 | Ghostty | ✓ | | Opacity, blur |
 | SwayNC | ✓ | ✓ | Border width |
 | Neovim | ✓ (via Ghostty) | | |
+
+## Wallpaper theme
+
+Pick **Wallpaper** at the top of the theme list (**Super + Shift + T → Theme**) and the whole desktop takes its colours from your wallpaper. While it's the active theme, every wallpaper you keep in the picker (**Super + W**, Enter) rebuilds it, so the desktop follows the picture.
+
+`scripts/wallpaper-theme.py` writes `Themes/Wallpaper.json`, an ordinary theme file (git-ignored), and the loader applies it like any other theme. It does one job, image in and theme out, so you can also run it by hand:
+
+```
+~/.config/hypr/scripts/wallpaper-theme.py ~/Pictures/Wallpapers/forest.jpg
+```
+
+How the colours are picked:
+
+- The image is shrunk and every pixel is measured in OKLCH, where lightness matches what the eye sees.
+- **Accent** is the wallpaper's strongest colour. If at least 0.5% of the image is vivid, only vivid pixels get a say, so red flowers on a grey cloth give a red accent rather than grey-blue. **accent2** is the next distinct colour, or a neighbouring shade if there's only one.
+- **Backgrounds and text** are dark greys tinted towards the accent. Greyer wallpapers get greyer backgrounds.
+- **Terminal colours** are the usual 16 ANSI colours, nudged slightly towards the accent, so red still means red.
+- **Black-and-white wallpapers** get a neutral grey theme with a near-white accent.
+- Lightness is fixed, so every wallpaper gives a dark theme with the same contrast as the built-in ones.
+
+To change the look of every generated theme (lightness, how colourful, corners, opacity), edit the settings at the top of `wallpaper-theme.py`. Folder icons (`folders: auto`) and the `match` app colours follow it automatically.
 
 ## Waybar layouts
 

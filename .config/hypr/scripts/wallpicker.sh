@@ -1,6 +1,7 @@
 #!/bin/sh
 # Live wallpaper picker: arrow keys preview, Enter keeps, Esc reverts.
 # Runs inside a floating Ghostty window (see the keybind in Keybindings/apps.lua).
+# If the active theme is "Wallpaper", keeping a new wallpaper rebuilds the theme from it.
 
 # fzf runs previews with $SHELL. Force sh, since fish can't read ${VAR} syntax.
 export SHELL=/bin/sh
@@ -32,6 +33,11 @@ choice=$(find "$walldir" -maxdepth 2 -type f \
 if [ -n "$choice" ]; then
     set_wall "$choice"            # Enter: keep it
     echo "$choice" > "$state"
+    if [ "$(cat "$HOME/.config/hypr/Themes/current" 2>/dev/null)" = "Wallpaper" ]; then
+        # setsid: keep going after this window closes
+        setsid -f sh -c '"$HOME/.config/hypr/scripts/wallpaper-theme.py" "$1" &&
+            hyprctl dispatch "HyprforgeApplyLook()" >/dev/null' _ "$choice"
+    fi
 elif [ -n "$orig" ]; then
     set_wall "$orig"              # Esc: put the old one back
 fi
