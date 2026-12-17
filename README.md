@@ -67,6 +67,7 @@ My Hyprland desktop on CachyOS: a modular Lua config with a JSON theme system. O
 │       ├── themepicker.sh            # Look menu: wallpaper, theme, apps, icons, bar, live preview (fzf in Ghostty)
 │       ├── vfzf.sh                   # The look menu's shared vim-style fzf keys (sourced)
 │       ├── wallpaper-theme.py        # Makes the Wallpaper theme from an image (GENERATED Themes/Wallpaper.json)
+│       ├── setwall.sh                # Sets the wallpaper with the chosen transition, at the monitor's refresh rate
 │       ├── wallpicker.sh             # The look menu's Wallpaper page (fzf + chafa)
 │       ├── xdpi.sh                   # Sets XWayland DPI from monitor scale (Steam sizing)
 │       ├── nightshift.sh             # Night shift: auto at sunset/sunrise, manual toggle
@@ -124,7 +125,9 @@ sudo pacman -S --needed \
 
 If `hyprshutdown` isn't in the repos, get it from the AUR with `paru -S hyprshutdown`.
 
-Wallpaper: `paru -S awww chafa`. Wallpapers live in `~/Pictures/Wallpapers` (falls back to `~/Pictures`). The last pick is saved in `~/.cache/hyprforge/wallpaper` and restored at login.
+Wallpaper: `sudo pacman -S awww chafa`. Wallpapers live in `~/Pictures/Wallpapers` (falls back to `~/Pictures`). The last pick is saved in `~/.cache/hyprforge/wallpaper` and restored at login.
+
+The look menu's **Transition** setting picks the animation when the wallpaper changes: `grow` (a circle opening from the centre, the default), `outer` (a circle closing in), `wipe`, `wave`, `fade`, `random` or `none`. `scripts/setwall.sh` runs it at your monitor's refresh rate, so it's smooth on a high refresh screen (awww's own default is 30 frames a second).
 
 ### Core
 
@@ -359,7 +362,7 @@ The main binds:
 | Super + P | Pseudotile |
 | Super + 1 … 0 | Go to workspace 1–10 (add Shift to move the window there) |
 | Super + \` | Toggle scratchpad (add Shift to send the window there) |
-| Super + Shift + T | Look menu: wallpaper, theme, corners, terminal opacity, app colours, icons, folder colour, bar preset, style, position, floating (j/k preview live, Enter keeps, Esc goes back and reverts) |
+| Super + Shift + T | Look menu: wallpaper, wallpaper transition, theme, corners, terminal opacity, app colours, icons, folder colour, bar preset, style, position, floating (j/k preview live, Enter keeps, Esc goes back and reverts) |
 | Super + W | Look menu, opened on its Wallpaper page |
 | Super + V | Clipboard history |
 | Super + Shift + S | Region screenshot to the clipboard |

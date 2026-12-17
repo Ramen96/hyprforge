@@ -22,7 +22,7 @@ run="${XDG_RUNTIME_DIR:-/tmp}/hyprforge-wallpicker"   # .pending and .lock
 self=$(realpath "$0")
 
 set_wall() {
-    awww img "$1" --transition-type fade --transition-duration 0.4
+    "$scripts/setwall.sh" "$1"   # animated, as set in the look menu (Transition)
 }
 
 following() {

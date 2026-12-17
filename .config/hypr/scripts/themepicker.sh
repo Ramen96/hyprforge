@@ -3,6 +3,7 @@
 #
 # Main menu: pick what to change, then pick a value.
 #   - Wallpaper        the wallpaper page (wallpicker.sh). Super+W opens the menu here
+#   - Transition       the animation when the wallpaper changes (setwall.sh)
 #   - Theme            colours, opacity and default corners (Themes/*.json). "Wallpaper"
 #                      is made from the current wallpaper by wallpaper-theme.py
 #   - Corners          rounding for the whole desktop, or the theme's own
@@ -62,9 +63,9 @@ if [ "$1" = "set" ]; then
             echo "$val" > "$dir/current" ;;
         layout)
             # A new preset starts clean: drop style/position/floating tweaks, keep corners
-            jq --arg v "$val" '{layout: $v} + (with_entries(select(.key == "rounding" or .key == "terminal_opacity" or .key == "apps" or .key == "icons" or .key == "folders")))' \
+            jq --arg v "$val" '{layout: $v} + (with_entries(select(.key == "rounding" or .key == "terminal_opacity" or .key == "apps" or .key == "icons" or .key == "folders" or .key == "wallpaper_anim")))' \
                 "$bar" > "$bar.tmp" && mv "$bar.tmp" "$bar" ;;
-        apps|icons|folders)
+        apps|icons|folders|wallpaper_anim)
             jq --arg k "$key" --arg v "$val" '.[$k] = $v' "$bar" > "$bar.tmp" && mv "$bar.tmp" "$bar" ;;
         terminal_opacity)
             if [ "$val" = "theme" ]; then
@@ -161,6 +162,11 @@ term_opacity() {
     jq -r 'if has("terminal_opacity") then ((.terminal_opacity * 100 | round | tostring) + "%") else "theme" end' "$bar"
 }
 
+# Wallpaper transition (setwall.sh): the menu's value, or the default
+anim_value() {
+    jq -r '.wallpaper_anim // "grow"' "$bar"
+}
+
 # Corners: the menu's value, or "theme" if it's left to the theme
 corners() {
     jq -r 'if has("rounding") then .rounding|tostring else "theme" end' "$bar"
@@ -180,6 +186,7 @@ while :; do
     [ "$o" = "theme" ] && o_show="theme ($(jq -r '((.ghostty.opacity // 0.9) * 100 | round | tostring) + "%"' "$dir/$theme.json"))" || o_show="$o"
     menu=$(printf '%s\t%-14s %s\n' \
         wallpaper "Wallpaper"   "$(basename "${wall:-none}")" \
+        wallpaper_anim "Transition" "$(anim_value)" \
         theme    "Theme"        "$theme" \
         rounding "Corners"      "$c_show" \
         terminal_opacity "Term opacity" "$o_show" \
@@ -202,6 +209,8 @@ while :; do
     case "$sel" in
         wallpaper)
             "$scripts/wallpicker.sh" ;;
+        wallpaper_anim)
+            printf 'grow\nouter\nwipe\nwave\nfade\nrandom\nnone\n' | choose wallpaper_anim "$(anim_value)" ;;
         theme)
             # "Wallpaper" first (once there's a wallpaper to make it from), then the rest
             { [ -s "$wallstate" ] && echo Wallpaper
