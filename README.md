@@ -436,7 +436,7 @@ The menu (Super + Shift + T) writes your choice to `current` and calls `hyprctl 
 | `success` / `warning` / `error` | Status colours: battery, network, failed login |
 | `tray` | Background behind tray icons. Make it **dark on light themes**, because tray icons are drawn for dark panels and CSS can't recolour them |
 | `bar` | *Optional.* Background of Waybar's modules. Defaults to `surface` |
-| `bar_border` | *Optional.* A thin outline around Waybar's modules, drawn at 55% opacity. No outline if it's left out |
+| `bar_border` | *Optional.* The thin outline around Waybar's modules, drawn at 55% opacity. Defaults to `accent`. Set it to `"none"` for no outline |
 
 Notes:
 
@@ -476,7 +476,7 @@ How the colours are picked:
 - **Accent** is the wallpaper's strongest colour. If at least 0.5% of the image is vivid, only vivid pixels get a say, so red flowers on a grey cloth give a red accent rather than grey-blue. **accent2** is the next distinct colour, or a neighbouring shade if there's only one.
 - **Backgrounds and text** are dark greys tinted towards the accent. Greyer wallpapers get greyer backgrounds.
 - **Terminal colours** are the usual 16 ANSI colours, nudged slightly towards the accent, so red still means red.
-- **The bar** has to stand out from the wallpaper, which the other colours are tinted from. So the script measures how light the wallpaper is along its top and bottom edges, where the bar sits, and picks the module shade that stands furthest from both: darker on bright wallpapers, lighter on dark ones. The modules also get a thin outline in the accent colour (`bar` and `bar_border`).
+- **The bar** has to stand out from the wallpaper, which the other colours are tinted from. So the script measures how light the wallpaper is along its top and bottom edges, where the bar sits, and picks the module shade that stands furthest from both: darker on bright wallpapers, lighter on dark ones. Like every theme, the modules also get a thin outline in the accent colour.
 - **Black-and-white wallpapers** get a neutral grey theme with a near-white accent.
 - Lightness is fixed, so every wallpaper gives a dark theme with the same contrast as the built-in ones.
 

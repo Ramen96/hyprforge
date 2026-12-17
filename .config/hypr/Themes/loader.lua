@@ -72,9 +72,18 @@ local function apply()
 	-- Corner rounding: the menu's choice wins over the theme's, everywhere
 	theme.hyprland.rounding = tonumber(user.rounding) or theme.hyprland.rounding
 
+	-- Targets get only real colours: a setting such as "bar_border": "none" stays in
+	-- theme.colors for the target that understands it, but never reaches the others
+	local colors = {}
+	for k, v in pairs(theme.colors) do
+		if type(v) == "string" and v:match("^#%x%x%x%x%x%x$") then
+			colors[k] = v
+		end
+	end
+
 	local ctx = {
 		theme = theme,
-		c = theme.colors,
+		c = colors,
 		h = theme.hyprland,
 		r = theme.hyprland.rounding,
 		user = user,

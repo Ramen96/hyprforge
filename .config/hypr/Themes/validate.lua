@@ -8,7 +8,7 @@ local REQUIRED_COLORS = {
 	"accent", "accent2", "success", "warning", "error", "tray",
 }
 -- Optional: bar (Waybar's module background, defaults to surface) and bar_border
--- (an outline around the bar's modules, none by default)
+-- (an outline around the bar's modules: defaults to accent, "none" turns it off)
 local OPTIONAL_COLORS = { "bar", "bar_border" }
 local REQUIRED_NUMBERS = { "rounding", "gaps_in", "gaps_out", "border_size" }
 
@@ -47,7 +47,7 @@ return function(t)
 		end
 		for _, k in ipairs(OPTIONAL_COLORS) do
 			local v = t.colors[k]
-			if v ~= nil and not is_hex(v) then
+			if v ~= nil and not is_hex(v) and not (k == "bar_border" and v == "none") then
 				table.insert(problems, "colors." .. k .. " is not a colour like #1a2b3c")
 			end
 		end

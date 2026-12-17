@@ -1,7 +1,8 @@
 -- Waybar: colours, layout preset and shape
 --
 -- colors.css   every theme colour as @define-color, plus @bar (the modules'
---              background: the theme's "bar" colour, or surface if it has none)
+--              background: the theme's "bar" colour, or surface if it has none) and
+--              @bar_border (their outline: the theme's "bar_border", or its accent)
 -- layout.jsonc module placement, position, height, margins (from the layout preset)
 -- shape.css    rounding and the preset's style: pills, islands or solid
 --
@@ -22,10 +23,17 @@ return function(ctx)
 	for k in pairs(c) do keys[#keys + 1] = k end
 	table.sort(keys) -- same order every time, so the file only changes when a colour does
 	for _, k in ipairs(keys) do
-		css:write(("@define-color %s %s;\n"):format(k, c[k]))
+		if k ~= "bar_border" then
+			css:write(("@define-color %s %s;\n"):format(k, c[k]))
+		end
 	end
+	local no_outline = ctx.theme.colors.bar_border == "none"
 	if not c.bar then
 		css:write(("@define-color bar %s;\n"):format(c.surface))
+	end
+	-- "none" turns the outline off (ctx.c never contains it, the loader drops it)
+	if not no_outline then
+		css:write(("@define-color bar_border %s;\n"):format(c.bar_border or c.accent))
 	end
 	css:close()
 
@@ -103,8 +111,9 @@ return function(ctx)
 	shape:write(lib.banner("css"))
 	shape:write(("/* layout preset: %s, style: %s */\n\n"):format(preset_name, style))
 	shape:write(("* { border-radius: %dpx; }\n"):format(r))
-	-- Optional outline (theme colour "bar_border") so the bar stands out from the wallpaper
-	local outline = c.bar_border and "border: 1px solid alpha(@bar_border, 0.55);" or ""
+	-- Outline so the bar stands out from the wallpaper: the theme's "bar_border", its
+	-- accent if it doesn't set one, or nothing if it sets "none"
+	local outline = no_outline and "" or "border: 1px solid alpha(@bar_border, 0.55);"
 
 	if style == "solid" then
 		-- One continuous bar; modules sit directly on it
