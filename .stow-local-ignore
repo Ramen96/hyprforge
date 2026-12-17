@@ -1,0 +1,9 @@
+\.git
+\.gitignore
+\.gitmodules
+\.stow-local-ignore
+^/README.*
+^/LICENSE.*
+^/COPYING
+^/install\.sh
+^/assets
