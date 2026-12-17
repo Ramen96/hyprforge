@@ -9,3 +9,4 @@
 .config/hypr/Themes/look
 .config/hypr/Themes/Wallpaper.json
 .config/fastfetch/config.jsonc
+.config/hypr/Default_Apps/local.lua

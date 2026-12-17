@@ -3,8 +3,9 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/Ramen96/hyprforge/main/install.sh | bash
 #
-# What it does, after showing the plan and asking:
-#   1. installs the packages with pacman (any your repos don't have are skipped and listed)
+# What it does, after asking which browser you want, showing the plan and asking:
+#   1. installs the packages with pacman (any your repos don't have are skipped and listed),
+#      plus your browser (from the AUR with paru or yay if that's the only place it is)
 #   2. clones the repo to ~/hyprforge, or updates it if it's already there
 #   3. moves configs that would be in the way to ~/hyprforge-backup/<date>/
 #   4. links everything into ~/.config with GNU Stow
@@ -15,6 +16,8 @@
 #   HYPRFORGE_DIR   where the repo goes (default ~/hyprforge)
 #   HYPRFORGE_REPO  where to clone from (default the GitHub repo)
 #   HYPRFORGE_YES=1 don't ask, just go (for when there's no terminal to ask on)
+#   HYPRFORGE_BROWSER  browser to set up without asking: zen, brave, firefox, librewolf,
+#                      floorp, chromium, ungoogled, vivaldi or chrome
 
 set -euo pipefail
 
@@ -35,13 +38,28 @@ PACKAGES=(
     bluez bluez-utils blueman upower power-profiles-daemon
     # fonts, GTK and Qt app theming, icons
     ttf-jetbrains-mono-nerd plasma-integration plasma-workspace breeze breeze-gtk breeze-icons papirus-icon-theme
-    # apps
-    nautilus gvfs mission-center
+    # apps (steam needs the multilib repo, which CachyOS has on by default)
+    nautilus gvfs mission-center steam
     # Neovim (LazyVim) and what its plugins build with
     neovim ripgrep fd tree-sitter-cli lazygit gcc make unzip nodejs npm clang cmake
     # CachyOS's package manager, for the updates icon (skipped elsewhere: paru or yay work too)
     shelly
 )
+
+# Browsers the installer offers: key | name | packages (first one your repos or the
+# AUR have) | commands it may install as (the first one found is used)
+BROWSERS=(
+    "zen|Zen|zen-browser-bin zen-browser|zen-browser"
+    "brave|Brave|brave-bin brave-browser|brave brave-browser"
+    "firefox|Firefox|firefox|firefox"
+    "librewolf|LibreWolf|librewolf librewolf-bin|librewolf"
+    "floorp|Floorp|floorp floorp-bin|floorp"
+    "chromium|Chromium|chromium|chromium"
+    "ungoogled|Ungoogled Chromium|ungoogled-chromium ungoogled-chromium-bin|chromium ungoogled-chromium"
+    "vivaldi|Vivaldi|vivaldi|vivaldi vivaldi-stable"
+    "chrome|Google Chrome|google-chrome|google-chrome-stable google-chrome"
+)
+LOCAL="$DIR/.config/hypr/Default_Apps/local.lua"   # git-ignored, your own picks
 
 bold=$'\e[1m' red=$'\e[31m' green=$'\e[32m' yellow=$'\e[33m' reset=$'\e[0m'
 say()  { printf '%s==>%s %s\n' "$bold" "$reset" "$*"; }
@@ -53,6 +71,83 @@ die()  { printf '%serror:%s %s\n' "$red" "$reset" "$*" >&2; exit 1; }
 [ "$(id -u)" -ne 0 ] || die "run this as your normal user, not root. It asks for sudo when it needs it."
 command -v pacman >/dev/null || die "this installer is for Arch-based systems (no pacman found)."
 command -v sudo >/dev/null || die "sudo is needed to install packages."
+
+# An AUR helper, for browsers that are only in the AUR
+aur=""
+for h in paru yay; do command -v "$h" >/dev/null && { aur=$h; break; }; done
+
+# Ask on the terminal itself: with curl | bash the script is on stdin
+asking=0
+if [ "${HYPRFORGE_YES:-}" != 1 ]; then
+    if ! { exec 3</dev/tty; } 2>/dev/null; then
+        die "no terminal to ask on. Run it from a terminal, or set HYPRFORGE_YES=1."
+    fi
+    asking=1
+fi
+
+# --- browser ----------------------------------------------------------------------
+# Sets: b_name, b_pkg (repo package or ""), b_aur (AUR package or ""), b_cmds
+current=""
+[ -f "$LOCAL" ] && current=$(sed -n 's/^[[:space:]]*browser = "\(.*\)",*$/\1/p' "$LOCAL" | head -1)
+
+browser_status() {   # installed / repo:<pkg> / aur:<pkg> / none
+    local pkgs=$1 cmds=$2 c p
+    for c in $cmds; do command -v "$c" >/dev/null && { echo installed; return; }; done
+    for p in $pkgs; do pacman -Si "$p" >/dev/null 2>&1 && { echo "repo:$p"; return; }; done
+    [ -n "$aur" ] && { echo "aur:${pkgs%% *}"; return; }
+    echo none
+}
+
+choice="${HYPRFORGE_BROWSER:-}"
+if [ $asking -eq 1 ] && [ -z "$choice" ]; then
+    echo
+    printf '%sWhich browser should Super + B open?%s\n' "$bold" "$reset"
+    i=0
+    for b in "${BROWSERS[@]}"; do
+        IFS='|' read -r _ name pkgs cmds <<<"$b"
+        i=$((i + 1))
+        case $(browser_status "$pkgs" "$cmds") in
+            installed) tag="installed" ;;
+            repo:*)    tag="" ;;
+            aur:*)     tag="from the AUR with $aur" ;;
+            none)      tag="AUR only: needs paru or yay" ;;
+        esac
+        printf '  %2d) %-20s %s\n' "$i" "$name" "${tag:+($tag)}"
+    done
+    if [ -n "$current" ]; then
+        printf '   0) keep the current one (%s)\n' "$current"
+    else
+        printf '   0) none: use your system'\''s default browser\n'
+    fi
+    while :; do
+        printf 'Browser [0]: '
+        read -r pick <&3 || pick=0
+        pick=${pick:-0}
+        case "$pick" in
+            0) choice=""; break ;;
+            *[!0-9]*) ;;
+            *) if [ "$pick" -le ${#BROWSERS[@]} ]; then
+                   choice=$(cut -d'|' -f1 <<<"${BROWSERS[$((pick - 1))]}"); break
+               fi ;;
+        esac
+        echo "  pick a number from the list"
+    done
+fi
+
+b_name="" b_pkg="" b_aur="" b_cmds="" b_state=""
+if [ -n "$choice" ]; then
+    for b in "${BROWSERS[@]}"; do
+        IFS='|' read -r key name pkgs cmds <<<"$b"
+        [ "$key" = "$choice" ] || continue
+        b_name=$name b_cmds=$cmds
+        b_state=$(browser_status "$pkgs" "$cmds")
+        case $b_state in
+            repo:*) b_pkg=${b_state#repo:} ;;
+            aur:*)  b_aur=${b_state#aur:} ;;
+        esac
+    done
+    [ -n "$b_name" ] || die "unknown browser '$choice'. Pick one of: zen brave firefox librewolf floorp chromium ungoogled vivaldi chrome"
+fi
 
 # Which packages your repos have. pacman -Si reads the local package lists, so
 # nothing is downloaded yet.
@@ -94,13 +189,21 @@ else
     echo "  Configs:   anything in ~/.config that's in the way goes to $BACKUP"
 fi
 echo "  Then:      link everything into ~/.config with Stow"
+if [ -n "$b_name" ]; then
+    case $b_state in
+        installed) echo "  Browser:   $b_name (already installed), opened with Super + B" ;;
+        repo:*)    echo "  Browser:   install $b_name ($b_pkg) and open it with Super + B" ;;
+        aur:*)     echo "  Browser:   install $b_name from the AUR with $aur ($b_aur), open it with Super + B" ;;
+        none)      echo "  Browser:   $b_name for Super + B. It's only in the AUR, so install it yourself" ;;
+    esac
+elif [ -n "$current" ]; then
+    echo "  Browser:   keep $current"
+else
+    echo "  Browser:   Super + B opens your system's default browser"
+fi
 echo
 
-if [ "${HYPRFORGE_YES:-}" != 1 ]; then
-    # curl | bash: the script is on stdin, so ask on the terminal itself
-    if ! { exec 3</dev/tty; } 2>/dev/null; then
-        die "no terminal to ask on. Run it from a terminal, or set HYPRFORGE_YES=1."
-    fi
+if [ $asking -eq 1 ]; then
     printf 'Go ahead? [y/N] '
     read -r answer <&3 || answer=
     case "$answer" in [yY]*) ;; *) echo "Nothing changed."; exit 0 ;; esac
@@ -112,6 +215,20 @@ if [ ${#available[@]} -gt 0 ]; then
     sudo pacman -S --needed --noconfirm "${available[@]}"
 fi
 ok "packages done"
+
+# The browser on its own, so a conflict (ungoogled-chromium vs chromium, say) can't
+# stop everything else from installing
+if [ -n "$b_pkg" ]; then
+    say "Installing $b_name"
+    sudo pacman -S --needed --noconfirm "$b_pkg" || warn "couldn't install $b_pkg. Install it yourself, Super + B is set up for it."
+elif [ -n "$b_aur" ]; then
+    if [ $asking -eq 1 ]; then
+        say "Installing $b_name from the AUR with $aur"
+        "$aur" -S --needed "$b_aur" <&3 || warn "couldn't install $b_aur. Install it yourself, Super + B is set up for it."
+    else
+        warn "$b_name is in the AUR: install it with '$aur -S $b_aur' (not done without a terminal)"
+    fi
+fi
 
 # --- 2. the repo ----------------------------------------------------------------
 if [ -d "$DIR/.git" ]; then
@@ -143,6 +260,22 @@ stow -d "$DIR" -t "$HOME" --restow .
 ok "linked"
 
 # --- 5. first-run bits -------------------------------------------------------------
+# Super + B: the browser goes in Default_Apps/local.lua (git-ignored), as the first
+# command it installed as (or its usual one, if it isn't installed yet)
+if [ -n "$b_name" ]; then
+    cmd=""
+    for c in $b_cmds; do command -v "$c" >/dev/null && { cmd=$c; break; }; done
+    cmd=${cmd:-${b_cmds%% *}}
+    if [ -f "$LOCAL" ] && grep -q '^[[:space:]]*browser = ' "$LOCAL"; then
+        sed -i "s|^\([[:space:]]*\)browser = .*|\1browser = \"$cmd\",|" "$LOCAL"
+    elif [ -f "$LOCAL" ] && grep -q '^return {' "$LOCAL"; then
+        sed -i "s|^return {|return {\n\tbrowser = \"$cmd\",|" "$LOCAL"
+    else
+        printf -- '-- Your own picks: overrides Default_Apps/app.lua. Git-ignored, so it stays yours.\n-- install.sh writes the browser here when it asks.\nreturn {\n\tbrowser = "%s",\n}\n' "$cmd" > "$LOCAL"
+    fi
+    ok "Super + B opens $b_name ($cmd)"
+fi
+
 mkdir -p "$HOME/Pictures/Wallpapers"
 if command -v xdg-mime >/dev/null; then
     xdg-mime default org.gnome.Nautilus.desktop inode/directory 2>/dev/null || true
@@ -163,5 +296,6 @@ if [ ${#missing[@]} -gt 0 ]; then
     echo
     warn "Not installed (not in your repos): ${missing[*]}"
     echo "    Everything else works without them. On plain Arch, hyprshutdown is in the AUR"
-    echo "    (paru -S hyprshutdown), and shelly is CachyOS-only (the updates icon uses paru or yay instead)."
+    echo "    (paru -S hyprshutdown), shelly is CachyOS-only (the updates icon uses paru or yay"
+    echo "    instead), and steam needs the multilib repo turned on in /etc/pacman.conf."
 fi
