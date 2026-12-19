@@ -168,7 +168,7 @@ The look menu's **Transition** setting picks the animation when the wallpaper ch
 
 | Package | Used for |
 |---|---|
-| `ghostty` | Terminal (Super + Return), themed through `ghostty/theme.conf` |
+| `ghostty` | Terminal (Super + Return), themed through `ghostty/theme.conf`. Autostart keeps it running in the background with no window, so new terminals open straight away instead of starting the whole app (about half a second, longer just after boot) |
 | `fastfetch` | The system summary a new terminal shows (CachyOS's fish greeting), in the theme's colours. Installed on CachyOS by default |
 
 ### Clipboard
@@ -673,6 +673,7 @@ Turns off animations, blur, shadows, gaps and rounding, and sets a 1px border. A
 | Ghostty pops up "Reloaded the configuration" | `app-notifications = no-config-reload` in `config.ghostty` |
 | Look menu changes don't apply | Run `hyprctl dispatch 'HyprforgeApplyLook()'`. If that errors, `hyprctl reload` still works, and the menu falls back to it on its own |
 | Power menu does nothing | `hyprshutdown` isn't installed |
+| A terminal opens with the old settings after editing `ghostty/config.ghostty` | The background Ghostty reloads the theme on its own, but some settings only apply to a fresh start: `pkill ghostty`, and the next Super + Return starts it again (log out and in to get the background copy back) |
 | Icons show as boxes | Install a Nerd Font. The bar uses `JetBrainsMono Nerd Font Propo` |
 | GTK or Qt apps look unstyled | Check the env lines and gsettings in [App theming](#app-theming-gtk-qt-and-cursor), then log out and back in |
 | `hl` undefined warning in Neovim | `.luarc.json` in `~/.config/hypr` declares it a global |

@@ -10,6 +10,11 @@
 local app = require("Default_Apps.app")
 
 hl.on("hyprland.start", function()
+	-- Keep Ghostty running in the background with no window, so a new terminal
+	-- (Super+Return runs plain "ghostty") opens in it straight away instead of
+	-- starting the whole app each time. Windows opened with --class or -e, like
+	-- the look menu, still get their own Ghostty.
+	hl.exec_cmd("ghostty --gtk-single-instance=true --initial-window=false --quit-after-last-window-closed=false")
 	hl.exec_cmd("swaync")
 	hl.exec_cmd("steam -silent")
 	hl.exec_cmd("waybar")
