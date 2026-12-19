@@ -1,0 +1,15 @@
+{
+  "description": "Workspaces slide up and down while cross-fading, instead of sideways. The scratchpad slides in from the side.",
+  "curves": {
+    "easeOutQuint": {"type": "bezier", "points": [[0.23, 1], [0.32, 1]]},
+    "easy": {"type": "spring", "mass": 1, "stiffness": 238.1191, "damping": 24.21279333}
+  },
+  "animations": {
+    "workspaces": {"speed": 3.2, "spring": "easy", "style": "slidefadevert 30%"},
+    "workspacesIn": {"speed": 3.2, "spring": "easy", "style": "slidefadevert 30%"},
+    "workspacesOut": {"speed": 3.2, "spring": "easy", "style": "slidefadevert 30%"},
+    "specialWorkspace": {"speed": 3, "spring": "easy", "style": "slidefade 30%"},
+    "specialWorkspaceIn": {"speed": 3, "spring": "easy", "style": "slidefade 30%"},
+    "specialWorkspaceOut": {"speed": 2.6, "bezier": "easeOutQuint", "style": "slidefade 30%"}
+  }
+}

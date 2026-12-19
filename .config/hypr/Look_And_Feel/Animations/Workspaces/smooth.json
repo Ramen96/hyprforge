@@ -1,0 +1,15 @@
+{
+  "description": "Workspaces slide a little while cross-fading, settling with a soft spring. The scratchpad drops in from above as it fades in. The default.",
+  "curves": {
+    "easeOutQuint": {"type": "bezier", "points": [[0.23, 1], [0.32, 1]]},
+    "easy": {"type": "spring", "mass": 1, "stiffness": 238.1191, "damping": 24.21279333}
+  },
+  "animations": {
+    "workspaces": {"speed": 3, "spring": "easy", "style": "slidefade 20%"},
+    "workspacesIn": {"speed": 3, "spring": "easy", "style": "slidefade 20%"},
+    "workspacesOut": {"speed": 3, "spring": "easy", "style": "slidefade 20%"},
+    "specialWorkspace": {"speed": 3, "spring": "easy", "style": "slidefadevert 20%"},
+    "specialWorkspaceIn": {"speed": 3, "spring": "easy", "style": "slidefadevert 20%"},
+    "specialWorkspaceOut": {"speed": 2.6, "bezier": "easeOutQuint", "style": "slidefadevert 20%"}
+  }
+}

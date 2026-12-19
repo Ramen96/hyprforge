@@ -62,8 +62,13 @@ list() {
 # fzf with the same vim-style keys as the look menu: the search box starts hidden,
 # / shows it, Esc hides it again (or closes if it's already hidden).
 VIM_KEYS="j,k,g,G,l,h,q,/"
+# the look menu's theme colours (Themes/targets/menu.lua), so both windows match
+MENU_FZF_COLORS=""
+[ -f "$HOME/.cache/hyprforge/menu.sh" ] && . "$HOME/.cache/hyprforge/menu.sh"
 list | fzf --ansi --exact --layout=reverse --no-info --no-input --no-sort --cycle \
-    --header "j/k scroll · / search · q close" --header-first \
+    --border=rounded --border-label=" Keybinds " --border-label-pos=3 --padding=1,2 \
+    --highlight-line --pointer='▌' ${MENU_FZF_COLORS:+--color="$MENU_FZF_COLORS"} \
+    --header "j/k scroll  ·  / search  ·  q close" --header-first \
     --bind "j:down,k:up,g:first,G:last,q:abort,h:abort,l:ignore,enter:ignore" \
     --bind "/:show-input+unbind($VIM_KEYS)" \
     --bind "esc:clear-query+transform:if [ \"\$FZF_INPUT_STATE\" = hidden ]; then echo abort; else echo 'hide-input+rebind($VIM_KEYS)'; fi" \

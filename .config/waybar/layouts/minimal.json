@@ -13,7 +13,7 @@
     "custom/weather"
   ],
   "modules-right": [
-    "pulseaudio",
+    "group/audio",
     "custom/updates",
     "custom/notification",
     "tray"

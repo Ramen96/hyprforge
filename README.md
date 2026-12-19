@@ -16,7 +16,9 @@ For Arch-based systems. It shows what it will do and asks first. See [Install](#
 - [Install](#install)
 - [Keybinds](#keybinds)
 - [Theme system](#theme-system)
+- [Look menu](#look-menu)
 - [Wallpaper theme](#wallpaper-theme)
+- [Animations](#animations)
 - [Game mode](#game-mode)
 - [Troubleshooting](#troubleshooting)
 - [Credits](#credits)
@@ -49,7 +51,9 @@ install.sh                            # The one-line installer
 │   ├── Layers/layers.lua
 │   ├── Look_And_Feel/
 │   │   ├── general.lua
-│   │   └── animations.lua
+│   │   └── Animations/               # Animation presets, picked in the look menu
+│   │       ├── Windows/              #   windows, menus, fades (smooth, snappy, bouncy, slide, fade, zoom, none)
+│   │       └── Workspaces/           #   workspace switching (smooth, glide, slide, vertical, bouncy, snappy, fade, none)
 │   ├── Misc/misc.lua
 │   ├── Monitors/monitor.lua          # Auto: native resolution, highest refresh rate
 │   ├── Windows_And_Workspaces/settings.lua
@@ -67,14 +71,16 @@ install.sh                            # The one-line installer
 │   │   │   ├── swaync.lua
 │   │   │   ├── apps.lua              # GTK + Qt app colours (one shared KDE colour scheme)
 │   │   │   ├── icons.lua             # GTK + Qt icon theme, Papirus folders in the accent colour
-│   │   │   └── fastfetch.lua         # Terminal greeting colours
+│   │   │   ├── fastfetch.lua         # Terminal greeting colours
+│   │   │   ├── animations.lua        # The chosen animation preset, applied live
+│   │   │   └── menu.lua              # The look menu's colours (~/.cache/hyprforge/menu.sh)
 │   │   ├── current                   # Name of the active theme (plain text)
 │   │   └── *.json                    # One file per theme
 │   └── scripts/
 │       ├── powermenu.sh              # Fuzzel power menu
 │       ├── keybinds.sh               # Keybind cheat sheet (Super + /), built from hyprctl binds
-│       ├── themepicker.sh            # Look menu: wallpaper, theme, apps, icons, bar, live preview (fzf in Ghostty)
-│       ├── vfzf.sh                   # The look menu's shared vim-style fzf keys (sourced)
+│       ├── themepicker.sh            # Look menu: wallpaper, theme, apps, icons, animations, bar, live preview (fzf in Ghostty)
+│       ├── vfzf.sh                   # The look menu's shared look and vim-style keys (sourced)
 │       ├── wallpaper-theme.py        # Makes the Wallpaper theme from an image (GENERATED Themes/Wallpaper.json)
 │       ├── setwall.sh                # Sets the wallpaper with the chosen transition, at the monitor's refresh rate
 │       ├── wallpicker.sh             # The look menu's Wallpaper page (fzf + chafa)
@@ -275,7 +281,7 @@ GTK and Qt apps always share **one colour scheme**, so they can't drift apart. B
 - **Qt** (Kate, Okular and other KDE apps): the scheme is applied to `~/.config/kdeglobals` with `plasma-apply-colorscheme`, and Qt apps read it through `QT_QPA_PLATFORMTHEME=kde`.
 - **GTK3 and GTK4/libadwaita:** the same scheme is converted into the colour names the Breeze GTK theme reads (`~/.config/gtk-3.0/colors.css`, `~/.config/gtk-4.0/colors.css`), using the same mapping KDE's own `kde-gtk-config` uses inside Plasma. GTK4 also gets a bridge (`hyprforge-adwaita.css`) so libadwaita apps follow it too. The light/dark preference (`color-scheme`) is set to match.
 
-Pick it from **Super + Shift + T → Apps**:
+Pick it from **Super + Shift + T → App colours**:
 
 | Choice | Colours |
 |---|---|
@@ -306,7 +312,7 @@ hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme 'breeze_curs
 
 ### Icons
 
-**Super + Shift + T → Icons / Folders** sets one icon theme for both GTK and Qt apps:
+**Super + Shift + T → Icons / Folder colour** sets one icon theme for both GTK and Qt apps:
 
 - **papirus** (default): Papirus icons, with **folders coloured to match the theme**. The `icons` target picks the closest of Papirus's 25 folder colours to the theme's accent: cyan for Lagoon, deep orange for Volcano, violet for Nebula, and so on. It builds a tiny user icon theme, `~/.local/share/icons/Hyprforge`, that inherits Papirus-Dark or Papirus-Light (whichever suits the app colours) and only swaps the folder icons, so nothing in `/usr` is touched and no `sudo` is needed.
 - **breeze**: KDE's Breeze icons, dark or light, without folder colours.
@@ -404,7 +410,7 @@ The main binds:
 | Super + P | Pseudotile |
 | Super + 1 … 0 | Go to workspace 1–10 (add Shift to move the window there) |
 | Super + \` | Toggle scratchpad (add Shift to send the window there) |
-| Super + Shift + T | Look menu: wallpaper, wallpaper transition, theme, corners, terminal opacity, app colours, icons, folder colour, bar preset, style, position, floating (j/k preview live, Enter keeps, Esc goes back and reverts) |
+| Super + Shift + T | Look menu: wallpaper, wallpaper transition, theme, corners, animations, terminal opacity, app colours, icons, folder colour, bar preset, style, position, floating (j/k preview live, Enter keeps, Esc goes back and reverts) |
 | Super + W | Look menu, opened on its Wallpaper page |
 | Super + V | Clipboard history |
 | Super + Shift + S | Region screenshot to the clipboard |
@@ -436,10 +442,12 @@ The Waybar power button opens the same power menu as Super + Escape.
    | `apps.lua` | KDE colour scheme → `kdeglobals` (Qt), plus GTK3/GTK4 `colors.css` | open apps may need reopening |
    | `icons.lua` | `~/.local/share/icons/Hyprforge` (Papirus + coloured folders), set for GTK and Qt | apps on restart |
    | `fastfetch.lua` | `fastfetch/config.jsonc`, from `fastfetch/layout.jsonc` | n/a (read when a terminal opens) |
+   | `animations.lua` | Hyprland's animations, from the chosen window and workspace presets in `Look_And_Feel/Animations/` | live |
+   | `menu.lua` | `~/.cache/hyprforge/menu.sh`: the look menu's and cheat sheet's colours | the next time the menu opens a page |
 
 4. Targets only rewrite a file when its contents change, and only reload their app when they did. A target that crashes is reported in a notification, and the other targets still run.
 
-**Adding an app:** create `Themes/targets/<app>.lua` returning `function(ctx)`, and add its name to `TARGETS` in `loader.lua`. `ctx` has `theme`, `c` (colours), `h` (hyprland section), `r` (final rounding), `user` (menu settings), `home` and `lib` (`lib.out(path)` gives a writer whose `close()` returns true if the file changed, plus `lib.banner(style)`, `lib.read_json`, `lib.rgb` and `lib.notify`). Edits to a target are picked up on the next theme apply, with no reload needed.
+**Adding an app:** create `Themes/targets/<app>.lua` returning `function(ctx)`, and add its name to `TARGETS` in `loader.lua`. `ctx` has `theme`, `c` (colours), `h` (hyprland section), `r` (final rounding), `user` (menu settings), `home` and `lib` (`lib.out(path)` gives a writer whose `close()` returns true if the file changed, plus `lib.banner(style)`, `lib.read_json`, `lib.rgb`, `lib.notify`, and `lib.terminal_colors(theme, c)` for the theme's colours made readable on the terminal's background). Edits to a target are picked up on the next theme apply, with no reload needed.
 
 The menu (Super + Shift + T) writes your choice to `current` and calls `hyprctl dispatch 'HyprforgeApplyLook()'`, which re-applies everything without a full Hyprland reload. A file watcher (`entr`, started from autostart) does the same whenever you save a theme file. It only watches files that existed when you logged in, so for a brand-new theme, log out and back in before edits apply on save.
 
@@ -503,6 +511,33 @@ Notes:
 | SwayNC | ✓ | ✓ | Border width |
 | Neovim | ✓ (via Ghostty) | | |
 
+## Look menu
+
+**Super + Shift + T** opens one window for everything about how the desktop looks, grouped into four sections:
+
+| Section | Settings |
+|---|---|
+| Background | Wallpaper, Transition |
+| Colours | Theme, App colours, Icons, Folder colour |
+| Windows | Corners, Window animations, Workspace animations, Terminal opacity |
+| Bar | Preset, Style, Position, Floating |
+
+Pick a setting, then a value. Every value previews live as you move through the list, Enter keeps it, and Esc puts the old one back. The panel on the right explains whatever's highlighted: the wallpaper itself, a theme's colours as swatches, a preset's description, or what the setting does and its choices. Every page uses the same vim-style keys:
+
+| Key | Action |
+|---|---|
+| `j` / `k` (or arrows) | Move, previewing live |
+| `g` / `G` | First / last |
+| `l` or Enter | Select |
+| `h`, `q` or Esc | Back (undoes the preview). On the main menu, close |
+| `/` | Search: type to filter, Enter picks the top match, Esc clears the search and returns to `j`/`k` |
+
+This needs fzf 0.59 or newer (`fzf --version`).
+
+The menu takes its colours from the active theme (the `menu` target), adjusted so they stay readable on the terminal's background, which matters for light themes like Paper that keep a dark terminal. The keybind cheat sheet (Super + /) uses the same colours.
+
+Everything except the theme is saved in `Themes/look` and applies on top of whichever theme is active, so it stays put when you switch themes.
+
 ## Wallpaper theme
 
 Pick **Wallpaper** at the top of the theme list (**Super + Shift + T → Theme**) and the whole desktop takes its colours from your wallpaper.
@@ -527,6 +562,49 @@ How the colours are picked:
 
 To change the look of every generated theme (lightness, how colourful, corners, opacity), edit the settings at the top of `wallpaper-theme.py`. Folder icons (`folders: auto`) and the `match` app colours follow it automatically.
 
+## Animations
+
+Window and workspace animations are picked separately, in the look menu's Windows section (**Super + Shift + T**), so you can mix them: bouncy windows with vertical workspaces, say, or no window animations with sliding workspaces.
+
+Each preset layers several effects at once, because several parts of Hyprland's animation tree play together: a window opening scales or slides (`windowsIn`) while it fades in (`fadeIn`), and a workspace switch animates the arriving workspace (`workspacesIn`) and the leaving one (`workspacesOut`) at the same time.
+
+**Window animations** cover windows opening, closing and moving, plus menus, popups and fades:
+
+| Preset | What it's like |
+|---|---|
+| `smooth` | Windows grow in from 60% with a soft bounce while fading in, and shrink away as they fade out. The default |
+| `snappy` | Windows scale and fade quickly, with no overshoot |
+| `bouncy` | Windows spring up from 20% and overshoot while fading in, then pull back before shrinking away |
+| `slide` | Windows slide in from the nearest edge while fading in, and slide back out as they fade |
+| `fade` | Windows fade with only a gentle change in size. Good if motion bothers you |
+| `zoom` | Windows zoom up out of nothing with a little overshoot while fading in, and zoom back to nothing |
+| `none` | Windows, menus and fades happen instantly |
+
+Menus and the bar slide (or pop) and fade together, and changing focus fades smoothly, in every preset but `none`.
+
+**Workspace animations** cover switching workspaces and the scratchpad:
+
+| Preset | What it's like |
+|---|---|
+| `smooth` | Workspaces slide a little while cross-fading, with a soft spring. The scratchpad drops in from above as it fades in. The default |
+| `glide` | Layered: the new workspace glides in over the old one while the old one fades away in place |
+| `slide` | Workspaces slide all the way across while cross-fading, like turning pages |
+| `vertical` | Workspaces slide up and down while cross-fading |
+| `bouncy` | Workspaces slide and fade with an elastic overshoot |
+| `snappy` | Workspaces slide and fade quickly, with no overshoot |
+| `fade` | Workspaces fade into each other without moving |
+| `none` | Switching is instant |
+
+A preset applies straight away: open a window or switch workspace to see it. Game mode still switches all animations off while a game runs, whichever presets you've picked.
+
+Presets are JSON files in `Look_And_Feel/Animations/Windows/` and `.../Workspaces/`, and a new file in either folder shows up in the menu by itself. Each one has a `description` for the menu, `curves` (named bezier curves and springs) and `animations`, one line per part of Hyprland's [animation tree](https://wiki.hypr.land/configuring/core/animations/):
+
+```json
+"windowsIn": {"speed": 4.1, "spring": "bouncy", "style": "popin 40%"}
+```
+
+`speed` is the length in tenths of a second (higher is slower), `bezier` or `spring` names one of the preset's own curves (or Hyprland's built-in `default`), and `style` is optional. A window preset sets everything except the workspace parts; a workspace preset sets just `workspaces`, `workspacesIn`, `workspacesOut` and the `specialWorkspace` (scratchpad) parts. Parts a preset leaves out follow their parent, the way Hyprland does it: `windowsIn` falls back to `windows`, and `windows` to `global`. Curve names only need to be unique within a preset, because each preset's curves are registered under a private name. `"enabled": false` on its own, as in the `none` presets, turns that part off.
+
 ## Terminal greeting
 
 CachyOS's fish setup runs `fastfetch` every time a terminal opens. Here it shows the CachyOS logo and two groups, system (OS, kernel, packages, shell, window manager, the active hyprforge theme) and hardware (CPU, graphics card, memory, disk, uptime), all in the theme's colours.
@@ -539,32 +617,7 @@ The graphics card line hides integrated GPUs (`"hideType": "integrated"`), so a 
 
 ## Waybar layouts
 
-The bar's layout is separate from the colour theme, and you pick both from the same menu. **Super + Shift + T** opens it:
-
-```
-Theme          Crimson
-Corners        theme (6px)
-Term opacity   theme (90%)
-Apps           match
-Icons          papirus
-Folders        auto
-Bar preset     islands
-Bar style      islands
-Bar position   top
-Bar floating   yes
-```
-
-Pick a line and you get a list for it. Every list uses vim-style keys:
-
-| Key | Action |
-|---|---|
-| `j` / `k` (or arrows) | Move, previewing live |
-| `g` / `G` | First / last |
-| `l` or Enter | Select |
-| `h`, `q` or Esc | Back (undoes the preview). On the main menu, close |
-| `/` | Search: type to filter, Enter picks the top match, Esc clears the search and returns to `j`/`k` |
-
-This needs fzf 0.59 or newer (`fzf --version`). Bar settings stay put when you change themes.
+The bar's layout is separate from the colour theme. Both are in the [look menu](#look-menu) (**Super + Shift + T**): the bar has its own section with Preset, Style, Position and Floating.
 
 **Presets** (`waybar/layouts/*.json`) set which modules go left, centre and right, plus a default style, position, floating and height:
 
@@ -579,13 +632,13 @@ This needs fzf 0.59 or newer (`fzf --version`). Bar settings stay put when you c
 | `spacious` | Docked solid bar with wide spacing, window title on the left, clock + weather centred |
 | `bookends` | Power + workspaces · clock + weather · stats and system icons, with even weight on both sides |
 
-**Corners** sets the rounding for the whole desktop: windows, Waybar, Fuzzel, the lock screen and notifications. Choose `theme` to use each theme's own rounding, or a fixed value (0 to 24px) that sticks across themes.
+**Corners** (in the Windows section) sets the rounding for the whole desktop: windows, Waybar, Fuzzel, the lock screen and notifications. Choose `theme` to use each theme's own rounding, or a fixed value (0 to 24px) that sticks across themes.
 
-**Term opacity** sets Ghostty's background opacity for every theme (70–100%), or `theme` to use each theme's own. Below 100%, Hyprland's blur shows through.
+**Terminal opacity** (in the Windows section) sets Ghostty's background opacity for every theme (70–100%), or `theme` to use each theme's own. Below 100%, Hyprland's blur shows through.
 
 **Style:** `pills` gives each module its own background, `islands` gives each section one rounded background, and `solid` makes one continuous bar. In `pills`, a group drawer such as `group/system` counts as one module: it's one pill, and the modules that slide out sit inside it. The pill backgrounds are generated into `shape.css` from the preset's module lists, so any module you add to a preset gets a pill automatically. `style.css` only sets each module's text colour and padding.
 
-Picking a preset resets style, position and floating to that preset's defaults, so tweak those afterwards. Corners and terminal opacity are kept. Your choices are saved in `hypr/Themes/look`, which is git-ignored like `current`.
+Picking a preset resets style, position and floating to that preset's defaults, so tweak those afterwards. Everything outside the Bar section is kept. Your choices are saved in `hypr/Themes/look`, which is git-ignored like `current`.
 
 **Smooth updates:** the menu and the theme-file watcher don't do a full `hyprctl reload`. They call `HyprforgeApplyLook()`, which re-applies the look in place, and the loader only reloads an app when its generated file actually changed. Colour, corner and style changes restyle Waybar in place. Only a change of preset, position or floating restarts Waybar, because the bar has to be rebuilt.
 

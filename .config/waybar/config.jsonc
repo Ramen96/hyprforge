@@ -63,6 +63,23 @@
         "tooltip-format": "{ifname}: {ipaddr}/{cidr} via {gwaddr}"
     },
 
+    // Volume: the speaker, with a slider that slides out on hover
+    "group/audio": {
+        "orientation": "inherit",
+        "drawer": {
+            "transition-duration": 300,
+            "children-class": "drawer-child",
+            "transition-left-to-right": false
+        },
+        "modules": ["pulseaudio", "pulseaudio/slider"]
+    },
+
+    "pulseaudio/slider": {
+        "min": 0,
+        "max": 100,
+        "orientation": "horizontal"
+    },
+
     "pulseaudio": {
         "format": "<span size='x-large'>{icon}</span>",
         "format-muted": "<span size='x-large'>󰖁</span>",

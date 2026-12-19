@@ -1,0 +1,14 @@
+{
+  "description": "Workspaces slide and fade quickly, with no overshoot.",
+  "curves": {
+    "snap": {"type": "bezier", "points": [[0.2, 1], [0.3, 1]]}
+  },
+  "animations": {
+    "workspaces": {"speed": 2.2, "bezier": "snap", "style": "slidefade 50%"},
+    "workspacesIn": {"speed": 2.2, "bezier": "snap", "style": "slidefade 50%"},
+    "workspacesOut": {"speed": 2.2, "bezier": "snap", "style": "slidefade 50%"},
+    "specialWorkspace": {"speed": 2, "bezier": "snap", "style": "slidefadevert 50%"},
+    "specialWorkspaceIn": {"speed": 2, "bezier": "snap", "style": "slidefadevert 50%"},
+    "specialWorkspaceOut": {"speed": 1.8, "bezier": "snap", "style": "slidefadevert 50%"}
+  }
+}

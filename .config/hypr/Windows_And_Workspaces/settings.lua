@@ -55,7 +55,10 @@ hl.window_rule({
 
 	float = true,
 	center = true,
-	size = "60% 60%",
+	-- Golden ratio: 56% of the screen's height tall, 1.618 times that wide
+	-- (0.56 x 1.618 = 0.906), so the shape is the same on any monitor. Rule sizes
+	-- are numbers or expressions of monitor_w / monitor_h, not percentages.
+	size = "monitor_h*0.906 monitor_h*0.56",
 })
 
 -- Keybind cheat sheet (Super+/): floating, centred

@@ -17,7 +17,7 @@
   "modules-right": [
     "group/system",
     "network",
-    "pulseaudio",
+    "group/audio",
     "custom/updates",
     "custom/notification",
     "tray",

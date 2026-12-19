@@ -1,0 +1,15 @@
+{
+  "description": "Workspaces slide across and fade with an elastic overshoot. The scratchpad bounces down from above.",
+  "curves": {
+    "easeInBack": {"type": "bezier", "points": [[0.36, 0], [0.66, -0.56]]},
+    "bouncy": {"type": "spring", "mass": 1, "stiffness": 300, "damping": 16}
+  },
+  "animations": {
+    "workspaces": {"speed": 4, "spring": "bouncy", "style": "slidefade 40%"},
+    "workspacesIn": {"speed": 4, "spring": "bouncy", "style": "slidefade 40%"},
+    "workspacesOut": {"speed": 4, "spring": "bouncy", "style": "slidefade 40%"},
+    "specialWorkspace": {"speed": 4, "spring": "bouncy", "style": "slidefadevert 40%"},
+    "specialWorkspaceIn": {"speed": 4, "spring": "bouncy", "style": "slidefadevert 40%"},
+    "specialWorkspaceOut": {"speed": 2.6, "bezier": "easeInBack", "style": "slidefadevert 40%"}
+  }
+}

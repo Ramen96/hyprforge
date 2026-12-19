@@ -1,0 +1,29 @@
+{
+  "description": "Calm: windows fade in and out with only a gentle change in size. Menus fade. Good if motion bothers you.",
+  "curves": {
+    "easeOutQuint": {"type": "bezier", "points": [[0.23, 1], [0.32, 1]]},
+    "almostLinear": {"type": "bezier", "points": [[0.5, 0.5], [0.75, 1]]},
+    "linear": {"type": "bezier", "points": [[0, 0], [1, 1]]},
+    "quick": {"type": "bezier", "points": [[0.15, 0], [0.1, 1]]}
+  },
+  "animations": {
+    "global": {"speed": 10, "bezier": "default"},
+    "border": {"speed": 4, "bezier": "almostLinear"},
+    "borderangle": {"speed": 100, "bezier": "linear", "style": "loop"},
+    "zoomFactor": {"speed": 7, "bezier": "quick"},
+    "windows": {"speed": 3, "bezier": "easeOutQuint"},
+    "windowsIn": {"speed": 3, "bezier": "easeOutQuint", "style": "popin 92%"},
+    "windowsOut": {"speed": 2.5, "bezier": "easeOutQuint", "style": "popin 95%"},
+    "fade": {"speed": 3, "bezier": "quick"},
+    "fadeIn": {"speed": 3.5, "bezier": "almostLinear"},
+    "fadeOut": {"speed": 3, "bezier": "almostLinear"},
+    "fadeSwitch": {"speed": 3, "bezier": "almostLinear"},
+    "fadeShadow": {"speed": 3, "bezier": "almostLinear"},
+    "fadeLayersIn": {"speed": 3, "bezier": "almostLinear"},
+    "fadeLayersOut": {"speed": 2.5, "bezier": "almostLinear"},
+    "fadePopupsIn": {"speed": 1.8, "bezier": "almostLinear"},
+    "fadePopupsOut": {"speed": 1.4, "bezier": "almostLinear"},
+    "layersIn": {"speed": 3, "bezier": "almostLinear", "style": "fade"},
+    "layersOut": {"speed": 2.5, "bezier": "almostLinear", "style": "fade"}
+  }
+}

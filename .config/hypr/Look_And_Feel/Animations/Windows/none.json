@@ -1,0 +1,4 @@
+{
+  "description": "No window animations: windows, menus and fades happen instantly.",
+  "enabled": false
+}

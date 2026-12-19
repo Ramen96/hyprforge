@@ -1,0 +1,15 @@
+{
+  "description": "Layered: the new workspace glides in over the old one while the old one fades away in place.",
+  "curves": {
+    "almostLinear": {"type": "bezier", "points": [[0.5, 0.5], [0.75, 1]]},
+    "easy": {"type": "spring", "mass": 1, "stiffness": 238.1191, "damping": 24.21279333}
+  },
+  "animations": {
+    "workspaces": {"speed": 3.4, "spring": "easy", "style": "slidefade 40%"},
+    "workspacesIn": {"speed": 3.4, "spring": "easy", "style": "slidefade 40%"},
+    "workspacesOut": {"speed": 2.4, "bezier": "almostLinear", "style": "fade"},
+    "specialWorkspace": {"speed": 3, "spring": "easy", "style": "slidefadevert 30%"},
+    "specialWorkspaceIn": {"speed": 3, "spring": "easy", "style": "slidefadevert 30%"},
+    "specialWorkspaceOut": {"speed": 2.2, "bezier": "almostLinear", "style": "fade"}
+  }
+}

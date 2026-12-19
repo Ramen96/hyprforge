@@ -1,7 +1,8 @@
 -----------------------
 ---- LOOK AND FEEL ----
 -----------------------
-require("Look_And_Feel.animations")
+-- Animations come from a preset (Look_And_Feel/Animations/*.json), applied by the
+-- theme loader's animations target and picked in the look menu (Super+Shift+T)
 
 -- Refer to https://wiki.hypr.land/configuring/core/config-options/
 hl.config({

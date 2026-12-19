@@ -1,0 +1,15 @@
+{
+  "description": "Workspaces slide all the way across while cross-fading, like turning pages. The scratchpad slides up and down.",
+  "curves": {
+    "easeOutQuint": {"type": "bezier", "points": [[0.23, 1], [0.32, 1]]},
+    "easy": {"type": "spring", "mass": 1, "stiffness": 238.1191, "damping": 24.21279333}
+  },
+  "animations": {
+    "workspaces": {"speed": 3.5, "spring": "easy", "style": "slidefade 100%"},
+    "workspacesIn": {"speed": 3.5, "spring": "easy", "style": "slidefade 100%"},
+    "workspacesOut": {"speed": 3.5, "spring": "easy", "style": "slidefade 100%"},
+    "specialWorkspace": {"speed": 3.2, "spring": "easy", "style": "slidefadevert 100%"},
+    "specialWorkspaceIn": {"speed": 3.2, "spring": "easy", "style": "slidefadevert 100%"},
+    "specialWorkspaceOut": {"speed": 2.8, "bezier": "easeOutQuint", "style": "slidefadevert 100%"}
+  }
+}

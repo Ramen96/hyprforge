@@ -1,0 +1,14 @@
+{
+  "description": "Workspaces fade into each other without moving.",
+  "curves": {
+    "almostLinear": {"type": "bezier", "points": [[0.5, 0.5], [0.75, 1]]}
+  },
+  "animations": {
+    "workspaces": {"speed": 3, "bezier": "almostLinear", "style": "fade"},
+    "workspacesIn": {"speed": 3, "bezier": "almostLinear", "style": "fade"},
+    "workspacesOut": {"speed": 3, "bezier": "almostLinear", "style": "fade"},
+    "specialWorkspace": {"speed": 2.6, "bezier": "almostLinear", "style": "fade"},
+    "specialWorkspaceIn": {"speed": 2.6, "bezier": "almostLinear", "style": "fade"},
+    "specialWorkspaceOut": {"speed": 2.2, "bezier": "almostLinear", "style": "fade"}
+  }
+}

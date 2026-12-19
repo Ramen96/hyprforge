@@ -13,7 +13,7 @@
   ],
   "modules-right": [
     "network",
-    "pulseaudio",
+    "group/audio",
     "group/system",
     "custom/updates",
     "custom/notification",

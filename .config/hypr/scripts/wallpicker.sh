@@ -65,8 +65,8 @@ start=$(printf '%s\n' "$list" | grep -nxF "$orig" | cut -d: -f1)
 [ -n "$start" ] || start=1
 
 choice=$(printf '%s\n' "$list" | vfzf \
-    --prompt="Wallpaper / " \
-    --header="j/k preview  ·  / search  ·  Enter keep  ·  Esc back" \
+    --border-label=" Look › Wallpaper " \
+    --header="j/k preview · Enter keep · Esc back · / search" \
     --delimiter / \
     --with-nth -1 \
     --preview 'printf "\033_Ga=d,d=A\033\\\\"; chafa -f kitty --animate=off --size=${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES} {}' \

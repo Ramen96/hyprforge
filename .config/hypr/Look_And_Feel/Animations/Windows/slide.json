@@ -1,0 +1,31 @@
+{
+  "description": "Windows slide in from the nearest screen edge while fading in, and slide back out as they fade. Menus slide and fade.",
+  "curves": {
+    "easeOutQuint": {"type": "bezier", "points": [[0.23, 1], [0.32, 1]]},
+    "easeInBack": {"type": "bezier", "points": [[0.36, 0], [0.66, -0.56]]},
+    "almostLinear": {"type": "bezier", "points": [[0.5, 0.5], [0.75, 1]]},
+    "linear": {"type": "bezier", "points": [[0, 0], [1, 1]]},
+    "quick": {"type": "bezier", "points": [[0.15, 0], [0.1, 1]]},
+    "easy": {"type": "spring", "mass": 1, "stiffness": 238.1191, "damping": 24.21279333}
+  },
+  "animations": {
+    "global": {"speed": 10, "bezier": "default"},
+    "border": {"speed": 5.39, "bezier": "easeOutQuint"},
+    "borderangle": {"speed": 100, "bezier": "linear", "style": "loop"},
+    "zoomFactor": {"speed": 7, "bezier": "quick"},
+    "windows": {"speed": 4.79, "spring": "easy"},
+    "windowsIn": {"speed": 4, "bezier": "easeOutQuint", "style": "slide"},
+    "windowsOut": {"speed": 3.2, "bezier": "easeInBack", "style": "slide"},
+    "fade": {"speed": 3, "bezier": "quick"},
+    "fadeIn": {"speed": 3.5, "bezier": "almostLinear"},
+    "fadeOut": {"speed": 2.8, "bezier": "almostLinear"},
+    "fadeSwitch": {"speed": 3, "bezier": "almostLinear"},
+    "fadeShadow": {"speed": 3, "bezier": "almostLinear"},
+    "fadeLayersIn": {"speed": 3.2, "bezier": "almostLinear"},
+    "fadeLayersOut": {"speed": 2.4, "bezier": "almostLinear"},
+    "fadePopupsIn": {"speed": 1.8, "bezier": "almostLinear"},
+    "fadePopupsOut": {"speed": 1.4, "bezier": "almostLinear"},
+    "layersIn": {"speed": 4, "bezier": "easeOutQuint", "style": "slide"},
+    "layersOut": {"speed": 2.6, "bezier": "easeInBack", "style": "slide"}
+  }
+}
