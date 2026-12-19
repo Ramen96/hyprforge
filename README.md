@@ -16,7 +16,7 @@ For Arch-based systems. It shows what it will do and asks first. See [Install](#
 - [Install](#install)
 - [Keybinds](#keybinds)
 - [Theme system](#theme-system)
-- [Look menu](#look-menu)
+- [Settings menu](#settings-menu)
 - [Wallpaper theme](#wallpaper-theme)
 - [Animations](#animations)
 - [Game mode](#game-mode)
@@ -51,7 +51,7 @@ install.sh                            # The one-line installer
 │   ├── Layers/layers.lua
 │   ├── Look_And_Feel/
 │   │   ├── general.lua
-│   │   └── Animations/               # Animation presets, picked in the look menu
+│   │   └── Animations/               # Animation presets, picked in the settings menu
 │   │       ├── Windows/              #   windows, menus, fades (smooth, snappy, bouncy, slide, fade, zoom, none)
 │   │       └── Workspaces/           #   workspace switching (smooth, glide, slide, vertical, bouncy, snappy, fade, none)
 │   ├── Misc/misc.lua
@@ -73,17 +73,17 @@ install.sh                            # The one-line installer
 │   │   │   ├── icons.lua             # GTK + Qt icon theme, Papirus folders in the accent colour
 │   │   │   ├── fastfetch.lua         # Terminal greeting colours
 │   │   │   ├── animations.lua        # The chosen animation preset, applied live
-│   │   │   └── menu.lua              # The look menu's colours (~/.cache/hyprforge/menu.sh)
+│   │   │   └── menu.lua              # The settings menu's colours (~/.cache/hyprforge/menu.sh)
 │   │   ├── current                   # Name of the active theme (plain text)
 │   │   └── *.json                    # One file per theme
 │   └── scripts/
 │       ├── powermenu.sh              # Fuzzel power menu
 │       ├── keybinds.sh               # Keybind cheat sheet (Super + /), built from hyprctl binds
-│       ├── themepicker.sh            # Look menu: wallpaper, theme, apps, icons, animations, bar, live preview (fzf in Ghostty)
-│       ├── vfzf.sh                   # The look menu's shared look and vim-style keys (sourced)
+│       ├── themepicker.sh            # Settings menu: look, animations, bar, network, Bluetooth (fzf in Ghostty)
+│       ├── vfzf.sh                   # The settings menu's shared look and vim-style keys (sourced)
 │       ├── wallpaper-theme.py        # Makes the Wallpaper theme from an image (GENERATED Themes/Wallpaper.json)
 │       ├── setwall.sh                # Sets the wallpaper with the chosen transition, at the monitor's refresh rate
-│       ├── wallpicker.sh             # The look menu's Wallpaper page (fzf + chafa)
+│       ├── wallpicker.sh             # The settings menu's Wallpaper page (fzf + chafa)
 │       ├── xdpi.sh                   # Sets XWayland DPI from monitor scale (Steam sizing)
 │       ├── nightshift.sh             # Night shift: auto at sunset/sunrise, manual toggle
 │       ├── weather.sh                # Weather for Waybar (wttr.in), cached
@@ -132,18 +132,18 @@ sudo pacman -S --needed \
   pipewire pipewire-pulse wireplumber pavucontrol playerctl brightnessctl \
   bluez bluez-utils blueman upower power-profiles-daemon \
   ttf-jetbrains-mono-nerd plasma-integration plasma-workspace breeze breeze-gtk breeze-icons papirus-icon-theme \
-  nautilus gvfs mission-center steam \
+  nautilus gvfs mission-center steam bluetui \
   neovim ripgrep fd tree-sitter-cli lazygit gcc make unzip nodejs npm clang cmake \
   shelly
 ```
 
-This is the same list the [installer](#install) uses. `shelly` is CachyOS-only (the updates icon uses paru or yay elsewhere), `steam` needs the multilib repo (on by default on CachyOS), and if `hyprshutdown` isn't in your repos, get it from the AUR with `paru -S hyprshutdown`.
+This is the same list the [installer](#install) uses. `shelly` is CachyOS-only (the updates icon uses paru or yay elsewhere), `steam` needs the multilib repo (on by default on CachyOS), and if `hyprshutdown` isn't in your repos, get it from the AUR with `paru -S hyprshutdown`. The settings menu's Network page also needs `wlctl-bin` from the AUR (`paru -S wlctl-bin`), which the installer handles.
 
 The browser isn't in this list: the installer asks which one you want (see [Browser](#browser)).
 
 Wallpapers live in `~/Pictures/Wallpapers` (falls back to `~/Pictures`). The last pick is saved in `~/.cache/hyprforge/wallpaper` and restored at login.
 
-The look menu's **Transition** setting picks the animation when the wallpaper changes: `grow` (a circle opening from the centre, the default), `outer` (a circle closing in), `wipe`, `wave`, `fade`, `random` or `none`. `scripts/setwall.sh` runs it at your monitor's refresh rate, so it's smooth on a high refresh screen (awww's own default is 30 frames a second).
+The settings menu's **Transition** setting picks the animation when the wallpaper changes: `grow` (a circle opening from the centre, the default), `outer` (a circle closing in), `wipe`, `wave`, `fade`, `random` or `none`. `scripts/setwall.sh` runs it at your monitor's refresh rate, so it's smooth on a high refresh screen (awww's own default is 30 frames a second).
 
 ### Core
 
@@ -198,6 +198,8 @@ The look menu's **Transition** setting picks the animation when the wallpaper ch
 | Package | Used for |
 |---|---|
 | `bluez`, `bluez-utils` | Bluetooth service and `bluetoothctl` |
+| `bluetui` | Bluetooth app in the settings menu's System section |
+| `wlctl-bin` (AUR) | Network app in the settings menu's System section. The installer gets it with paru or yay |
 | `blueman` | Bluetooth GUI and tray applet |
 | `upower` | Waybar battery module (hides itself on desktops) |
 | `power-profiles-daemon` | Waybar power-profile module |
@@ -262,7 +264,7 @@ The Neovim config (LazyVim) lives in `.config/nvim`. It takes its colours from G
 | Package | Used for |
 |---|---|
 | `awww` | Wallpaper daemon with animated transitions (successor to swww) |
-| `chafa` | Wallpaper pictures in the look menu (Super + Shift + T, or Super + W for its Wallpaper page) |
+| `chafa` | Wallpaper pictures in the settings menu (Super + Shift + T, or Super + W for its Wallpaper page) |
 | `python`, `imagemagick` | The Wallpaper theme: `scripts/wallpaper-theme.py` reads the image with ImageMagick. Python's standard library is all it needs |
 
 ### Optional
@@ -410,8 +412,8 @@ The main binds:
 | Super + P | Pseudotile |
 | Super + 1 … 0 | Go to workspace 1–10 (add Shift to move the window there) |
 | Super + \` | Toggle scratchpad (add Shift to send the window there) |
-| Super + Shift + T | Look menu: wallpaper, wallpaper transition, theme, corners, animations, terminal opacity, app colours, icons, folder colour, bar preset, style, position, floating (j/k preview live, Enter keeps, Esc goes back and reverts) |
-| Super + W | Look menu, opened on its Wallpaper page |
+| Super + Shift + T | Settings menu: wallpaper, transition, theme, app colours, icons, folder colour, corners, window and workspace animations, terminal opacity, bar preset, style, position, floating, network and Bluetooth (j/k preview live, Enter keeps, Esc goes back and reverts) |
+| Super + W | Settings menu, opened on its Wallpaper page |
 | Super + V | Clipboard history |
 | Super + Shift + S | Region screenshot to the clipboard |
 | Super + N | Notification centre (SwayNC) |
@@ -443,7 +445,7 @@ The Waybar power button opens the same power menu as Super + Escape.
    | `icons.lua` | `~/.local/share/icons/Hyprforge` (Papirus + coloured folders), set for GTK and Qt | apps on restart |
    | `fastfetch.lua` | `fastfetch/config.jsonc`, from `fastfetch/layout.jsonc` | n/a (read when a terminal opens) |
    | `animations.lua` | Hyprland's animations, from the chosen window and workspace presets in `Look_And_Feel/Animations/` | live |
-   | `menu.lua` | `~/.cache/hyprforge/menu.sh`: the look menu's and cheat sheet's colours | the next time the menu opens a page |
+   | `menu.lua` | `~/.cache/hyprforge/menu.sh`: the settings menu's and cheat sheet's colours | the next time the menu opens a page |
 
 4. Targets only rewrite a file when its contents change, and only reload their app when they did. A target that crashes is reported in a notification, and the other targets still run.
 
@@ -511,9 +513,9 @@ Notes:
 | SwayNC | ✓ | ✓ | Border width |
 | Neovim | ✓ (via Ghostty) | | |
 
-## Look menu
+## Settings menu
 
-**Super + Shift + T** opens one window for everything about how the desktop looks, grouped into four sections:
+**Super + Shift + T** opens one window for the desktop's settings, grouped into five sections:
 
 | Section | Settings |
 |---|---|
@@ -521,6 +523,7 @@ Notes:
 | Colours | Theme, App colours, Icons, Folder colour |
 | Windows | Corners, Window animations, Workspace animations, Terminal opacity |
 | Bar | Preset, Style, Position, Floating |
+| System | Network (wlctl), Bluetooth (bluetui) |
 
 Pick a setting, then a value. Every value previews live as you move through the list, Enter keeps it, and Esc puts the old one back. The panel on the right explains whatever's highlighted: the wallpaper itself, a theme's colours as swatches, a preset's description, or what the setting does and its choices. Every page uses the same vim-style keys:
 
@@ -538,11 +541,18 @@ The menu takes its colours from the active theme (the `menu` target), adjusted s
 
 Everything except the theme is saved in `Themes/look` and applies on top of whichever theme is active, so it stays put when you switch themes.
 
+**System** opens two terminal apps inside the same window, and quitting one (q) brings you back:
+
+- **Network** runs [wlctl](https://github.com/aashish-thapa/wlctl), a NetworkManager app for Wi-Fi, Ethernet and VPN connections: scan, connect, forget networks and share one as a QR code. The row shows your current connection, and the panel lists everything connected. Clicking the network icon in the bar opens it directly.
+- **Bluetooth** runs [bluetui](https://github.com/pythops/bluetui), to turn Bluetooth on or off and pair, connect, trust or remove devices. The row shows whether it's on and how many devices are connected.
+
+If either app isn't installed, the page says how to install it. The script is still called `scripts/themepicker.sh` (it began as a theme picker), and `themepicker.sh network` or `themepicker.sh bluetooth` opens a page directly.
+
 ## Wallpaper theme
 
 Pick **Wallpaper** at the top of the theme list (**Super + Shift + T → Theme**) and the whole desktop takes its colours from your wallpaper.
 
-While it's the active theme, the look menu's Wallpaper page (or **Super + W**) previews the colours too: stop on a wallpaper for a moment and the desktop takes its colours, Enter keeps them, Esc puts the old wallpaper and colours back. Scrolling quickly past wallpapers doesn't rebuild for each one, only for the one you stop on.
+While it's the active theme, the settings menu's Wallpaper page (or **Super + W**) previews the colours too: stop on a wallpaper for a moment and the desktop takes its colours, Enter keeps them, Esc puts the old wallpaper and colours back. Scrolling quickly past wallpapers doesn't rebuild for each one, only for the one you stop on.
 
 `scripts/wallpaper-theme.py` writes `Themes/Wallpaper.json`, an ordinary theme file (git-ignored), and the loader applies it like any other theme. It does one job, image in and theme out, so you can also run it by hand:
 
@@ -564,7 +574,7 @@ To change the look of every generated theme (lightness, how colourful, corners, 
 
 ## Animations
 
-Window and workspace animations are picked separately, in the look menu's Windows section (**Super + Shift + T**), so you can mix them: bouncy windows with vertical workspaces, say, or no window animations with sliding workspaces.
+Window and workspace animations are picked separately, in the settings menu's Windows section (**Super + Shift + T**), so you can mix them: bouncy windows with vertical workspaces, say, or no window animations with sliding workspaces.
 
 Each preset layers several effects at once, because several parts of Hyprland's animation tree play together: a window opening scales or slides (`windowsIn`) while it fades in (`fadeIn`), and a workspace switch animates the arriving workspace (`workspacesIn`) and the leaving one (`workspacesOut`) at the same time.
 
@@ -617,7 +627,7 @@ The graphics card line hides integrated GPUs (`"hideType": "integrated"`), so a 
 
 ## Waybar layouts
 
-The bar's layout is separate from the colour theme. Both are in the [look menu](#look-menu) (**Super + Shift + T**): the bar has its own section with Preset, Style, Position and Floating.
+The bar's layout is separate from the colour theme. Both are in the [settings menu](#settings-menu) (**Super + Shift + T**): the bar has its own section with Preset, Style, Position and Floating.
 
 **Presets** (`waybar/layouts/*.json`) set which modules go left, centre and right, plus a default style, position, floating and height:
 
@@ -682,7 +692,7 @@ Settings are at the top of `scripts/nightshift.sh`: `TEMP` (warmth, default 4000
 Super + N (or the bell in Waybar) slides out SwayNC's control centre:
 
 - **Quick toggles:** night shift, game mode, Do not disturb and network. The network button adapts: on Ethernet it shows an Ethernet icon and turns networking on and off, on Wi-Fi it shows a Wi-Fi icon and toggles the Wi-Fi radio. The loader sets the right icon at login and on every reload, so `swaync/config.json` may show that one label changing in `git status`. They light up in your theme's accent colours when on.
-- **Shortcuts:** screenshot, look menu, the look menu's Wallpaper page and power menu.
+- **Shortcuts:** screenshot, settings menu, the settings menu's Wallpaper page and power menu.
 - **Volume:** a master slider, plus per-app volumes.
 - **Media:** the player card for whatever's playing. It hides itself when nothing is.
 - **Notifications:** the history, with a Clear all button.
@@ -724,7 +734,7 @@ Turns off animations, blur, shadows, gaps and rounding, and sets a 1px border. A
 | A panel icon shows as a strange symbol | That glyph isn't in your Nerd Font. Check the code against Nerd Fonts' `glyphnames.json` |
 | Ghostty didn't update | `pkill -USR2 ghostty`, or Ctrl + Shift + comma |
 | Ghostty pops up "Reloaded the configuration" | `app-notifications = no-config-reload` in `config.ghostty` |
-| Look menu changes don't apply | Run `hyprctl dispatch 'HyprforgeApplyLook()'`. If that errors, `hyprctl reload` still works, and the menu falls back to it on its own |
+| Settings menu changes don't apply | Run `hyprctl dispatch 'HyprforgeApplyLook()'`. If that errors, `hyprctl reload` still works, and the menu falls back to it on its own |
 | Power menu does nothing | `hyprshutdown` isn't installed |
 | A terminal opens with the old settings after editing `ghostty/config.ghostty` | The background Ghostty reloads the theme on its own, but some settings only apply to a fresh start: `pkill ghostty`, and the next Super + Return starts it again (log out and in to get the background copy back) |
 | Icons show as boxes | Install a Nerd Font. The bar uses `JetBrainsMono Nerd Font Propo` |

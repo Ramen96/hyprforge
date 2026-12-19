@@ -60,7 +60,9 @@
         "format-wifi": "<span size='x-large'></span>  {essid} {signalStrength}%",
         "format-linked": "<span size='x-large'></span>  {ifname} (no IP)",
         "format-disconnected": "<span size='x-large'></span>  offline",
-        "tooltip-format": "{ifname}: {ipaddr}/{cidr} via {gwaddr}"
+        "tooltip-format": "{ifname}: {ipaddr}/{cidr} via {gwaddr}",
+        // the settings menu's network page (wlctl)
+        "on-click": "ghostty --class=com.hyprforge.themepicker -e ~/.config/hypr/scripts/themepicker.sh network"
     },
 
     // Volume: the speaker, with a slider that slides out on hover

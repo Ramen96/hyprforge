@@ -1,6 +1,6 @@
 #!/bin/sh
-# Wallpaper page of the look menu (Super+Shift+T > Wallpaper, or Super+W to open the
-# look menu straight on this page). Same keys as every other page:
+# Wallpaper page of the settings menu (Super+Shift+T > Wallpaper, or Super+W to open the
+# settings menu straight on this page). Same keys as every other page:
 #   j / k     preview the wallpaper live      / search
 #   l, Enter  keep it                         h, q or Esc   back (puts the old one back)
 #
@@ -65,7 +65,7 @@ start=$(printf '%s\n' "$list" | grep -nxF "$orig" | cut -d: -f1)
 [ -n "$start" ] || start=1
 
 choice=$(printf '%s\n' "$list" | vfzf \
-    --border-label=" Look › Wallpaper " \
+    --border-label=" Settings › Wallpaper " \
     --header="j/k preview · Enter keep · Esc back · / search" \
     --delimiter / \
     --with-nth -1 \

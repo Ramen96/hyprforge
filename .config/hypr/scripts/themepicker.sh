@@ -1,5 +1,5 @@
 #!/bin/sh
-# hyprforge look menu (Super+Shift+T). Runs inside a floating Ghostty window.
+# hyprforge settings menu (Super+Shift+T). Runs inside a floating Ghostty window.
 #
 # The main list is grouped into sections. Pick a setting, then pick a value: every
 # value previews live as you move, Enter keeps it, Esc puts the old one back.
@@ -9,6 +9,9 @@
 #   Windows     Corners, Window animations and Workspace animations (presets in
 #               Look_And_Feel/Animations/Windows and .../Workspaces), Terminal opacity
 #   Bar         Preset (waybar/layouts/*.json), Style, Position, Floating
+#   System      Network (wlctl) and Bluetooth (bluetui): terminal apps that open in
+#               this window; quitting them comes back here
+# Direct pages: themepicker.sh wallpaper | network | bluetooth (Super+W, Waybar).
 # The panel on the right explains the highlighted setting: the wallpaper itself,
 # a theme's colours, a preset's description, or what the setting does.
 # Keys (vfzf.sh): j/k move, l or Enter select, h/q/Esc back, / search.
@@ -44,6 +47,25 @@ folders_value() { look folders auto; }
 anim_value()    { look wallpaper_anim grow; }
 win_anim()      { look window_animations smooth; }
 ws_anim()       { look workspace_animations smooth; }
+
+# Network: the active connection's name (NetworkManager), or offline
+net_value() {
+    command -v nmcli >/dev/null || { echo "NetworkManager missing"; return; }
+    n=$(nmcli -t -f NAME,TYPE connection show --active 2>/dev/null | grep -v ':loopback$' | head -1 | sed 's/:[^:]*$//; s/\\:/:/g')
+    echo "${n:-offline}"
+}
+
+# Bluetooth: on or off, and how many devices are connected
+bt_value() {
+    command -v bluetoothctl >/dev/null || { echo "not installed"; return; }
+    p=$(timeout 2 bluetoothctl show 2>/dev/null | awk '/Powered:/ {print $2; exit}')
+    case "$p" in
+        yes) c=$(timeout 2 bluetoothctl devices Connected 2>/dev/null | grep -c '^Device')
+             [ "$c" -gt 0 ] && echo "on · $c connected" || echo "on" ;;
+        no)  echo "off" ;;
+        *)   echo "no adapter" ;;
+    esac
+}
 
 # Corners and terminal opacity: the menu's value, or "theme" if left to the theme
 corners() {
@@ -89,6 +111,8 @@ about() {
         style)            echo "Bar style|pills gives every module its own background, islands gives each section one, solid is a single continuous bar.|pills  islands  solid" ;;
         position)         echo "Bar position|Which edge of the screen the bar sits on.|top  bottom" ;;
         floating)         echo "Floating bar|A floating bar sits away from the screen edge with rounded ends; a docked bar touches the edge.|yes  no" ;;
+        network)          echo "Network|Opens wlctl to manage Wi-Fi, Ethernet and VPN connections through NetworkManager: scan, connect, forget networks and share one with a QR code. Press q in it to come back here.|" ;;
+        bluetooth)        echo "Bluetooth|Opens bluetui to turn Bluetooth on or off and pair, connect, trust or remove devices. Press q in it to come back here.|" ;;
     esac
 }
 
@@ -157,6 +181,20 @@ case "$1" in
                 swatches "$t"
                 echo
                 about theme | cut -d'|' -f2 | wrap ;;
+            network)
+                panel_about network
+                echo
+                menu_dim "Connected"
+                nmcli -t -f NAME,TYPE,DEVICE connection show --active 2>/dev/null | grep -v ':loopback:' \
+                    | sed 's/\\:/\x1f/g' | awk -F: '{gsub("\x1f", ":", $1); printf "%s  (%s, %s)\n", $1, $2, $3}' \
+                    | sed 's/802-11-wireless/Wi-Fi/; s/802-3-ethernet/Ethernet/' | grep . || echo "nothing"
+                w=$(nmcli radio wifi 2>/dev/null)
+                [ -n "$w" ] && { echo; menu_dim "Wi-Fi radio"; echo "$w"; } ;;
+            bluetooth)
+                panel_about bluetooth
+                echo
+                menu_dim "Connected devices"
+                timeout 2 bluetoothctl devices Connected 2>/dev/null | sed -n 's/^Device [^ ]* //p' | grep . || echo "none" ;;
             *)
                 panel_about "$2" ;;
         esac
@@ -232,6 +270,33 @@ case "$1" in
     # Super+W: straight to the wallpaper page; leaving it closes the window
     wallpaper)
         exec "$scripts/wallpicker.sh" ;;
+    # Waybar's network icon: straight to the network app; quitting closes the window
+    network|bluetooth)
+        direct="$1" ;;
+esac
+
+# Run a terminal app from the System section, or say how to install it
+tool() {
+    cmd=$1; install=$2
+    if command -v "$cmd" >/dev/null; then
+        "$cmd"
+    else
+        clear
+        menu_title "$cmd isn't installed"
+        echo
+        echo "Install it with:"
+        echo "  $install"
+        echo
+        menu_dim "Press Enter to go back."
+        read -r _ < /dev/tty
+    fi
+}
+network_page()   { tool wlctl "paru -S wlctl-bin   (or yay -S wlctl-bin)"; }
+bluetooth_page() { tool bluetui "sudo pacman -S bluetui"; }
+
+case "$direct" in
+    network) network_page; exit 0 ;;
+    bluetooth) bluetooth_page; exit 0 ;;
 esac
 
 # --- pages -------------------------------------------------------------------------
@@ -247,7 +312,7 @@ choose() {
     cp "$bar" "$bar.undo"; cp "$dir/current" "$dir/current.undo"
 
     pick=$(printf '%s\n' "$opts" | vfzf \
-        --border-label=" Look › $title " \
+        --border-label=" Settings › $title " \
         --header="j/k preview · Enter keep · Esc back · / search" \
         --preview "$panel" --preview-window 'right,50%,border-left' \
         --bind "load:pos($start)" \
@@ -310,10 +375,12 @@ while :; do
         row style            ""           "" "Style"            "$(bar_value style)"
         row position         ""           "" "Position"         "$(bar_value position)"
         row floating         ""           "" "Floating"         "$(bar_value floating)"
+        row network          "SYSTEM"     "" "Network"          "$(net_value)"
+        row bluetooth        ""           "" "Bluetooth"        "$(bt_value)"
     )
 
     sel=$(printf '%s\n' "$menu" | vfzf \
-        --border-label=" Look " \
+        --border-label=" Settings " \
         --delimiter='\t' --with-nth=2.. \
         --header="j/k move · Enter change · Esc close · / search" \
         --preview "'$self' info {1}" --preview-window 'right,50%,border-left' \
@@ -358,5 +425,9 @@ while :; do
             printf 'top\nbottom\n' | choose position "Bar position" "$(bar_value position)" ;;
         floating)
             printf 'yes\nno\n' | choose floating "Floating bar" "$(bar_value floating)" ;;
+        network)
+            network_page ;;
+        bluetooth)
+            bluetooth_page ;;
     esac
 done

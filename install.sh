@@ -39,12 +39,16 @@ PACKAGES=(
     # fonts, GTK and Qt app theming, icons
     ttf-jetbrains-mono-nerd plasma-integration plasma-workspace breeze breeze-gtk breeze-icons papirus-icon-theme
     # apps (steam needs the multilib repo, which CachyOS has on by default)
-    nautilus gvfs mission-center steam
+    nautilus gvfs mission-center steam bluetui
     # Neovim (LazyVim) and what its plugins build with
     neovim ripgrep fd tree-sitter-cli lazygit gcc make unzip nodejs npm clang cmake
     # CachyOS's package manager, for the updates icon (skipped elsewhere: paru or yay work too)
     shelly
 )
+
+# From the AUR, installed with paru or yay if you have one (the settings menu's
+# Network page uses wlctl)
+AUR_PACKAGES=(wlctl-bin)
 
 # Browsers the installer offers: key | name | packages (first one your repos or the
 # AUR have) | commands it may install as (the first one found is used)
@@ -173,6 +177,11 @@ echo
 printf '%shyprforge installer%s\n\n' "$bold" "$reset"
 echo "  Packages:  ${#available[@]} to install with pacman (already installed ones are skipped)"
 [ ${#missing[@]} -eq 0 ] || echo "             not in your repos, skipped: ${missing[*]}"
+if [ -n "$aur" ]; then
+    echo "  AUR:       ${AUR_PACKAGES[*]} with $aur, if not installed yet"
+else
+    echo "  AUR:       ${AUR_PACKAGES[*]} skipped (needs paru or yay)"
+fi
 if [ -d "$DIR/.git" ]; then
     echo "  Repo:      update $DIR"
 else
@@ -227,6 +236,21 @@ elif [ -n "$b_aur" ]; then
         "$aur" -S --needed "$b_aur" <&3 || warn "couldn't install $b_aur. Install it yourself, Super + B is set up for it."
     else
         warn "$b_name is in the AUR: install it with '$aur -S $b_aur' (not done without a terminal)"
+    fi
+fi
+
+# AUR packages, the same way: with paru or yay, and only when there's a terminal
+# for their prompts
+aur_missing=()
+for p in "${AUR_PACKAGES[@]}"; do
+    pacman -Q "$p" >/dev/null 2>&1 || aur_missing+=("$p")
+done
+if [ ${#aur_missing[@]} -gt 0 ]; then
+    if [ -n "$aur" ] && [ $asking -eq 1 ]; then
+        say "Installing from the AUR with $aur: ${aur_missing[*]}"
+        "$aur" -S --needed "${aur_missing[@]}" <&3 || warn "couldn't install ${aur_missing[*]}"
+    else
+        missing+=("${aur_missing[@]}")
     fi
 fi
 
@@ -297,5 +321,6 @@ if [ ${#missing[@]} -gt 0 ]; then
     warn "Not installed (not in your repos): ${missing[*]}"
     echo "    Everything else works without them. On plain Arch, hyprshutdown is in the AUR"
     echo "    (paru -S hyprshutdown), shelly is CachyOS-only (the updates icon uses paru or yay"
-    echo "    instead), and steam needs the multilib repo turned on in /etc/pacman.conf."
+    echo "    instead), steam needs the multilib repo turned on in /etc/pacman.conf, and"
+    echo "    wlctl-bin is in the AUR (paru -S wlctl-bin), for the settings menu's Network page."
 fi
