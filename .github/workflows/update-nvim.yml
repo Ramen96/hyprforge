@@ -1,0 +1,41 @@
+# Moves the Neovim submodule (.config/nvim) to the latest commit of github.com/Ramen96/nvim
+# and commits that here, so hyprforge always ships the current config.
+#
+# Runs when the nvim repo says it was pushed to (its notify-hyprforge workflow), once a day
+# in case that message was missed, and by hand from the Actions tab.
+name: Update Neovim config
+
+on:
+  repository_dispatch:
+    types: [nvim-updated]
+  schedule:
+    - cron: "41 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-nvim
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - name: Move the submodule to the nvim repo's latest commit
+        run: |
+          git submodule update --remote .config/nvim
+          if git diff --quiet; then
+            echo "Already up to date."
+            exit 0
+          fi
+          subject=$(git -C .config/nvim log -1 --format=%s)
+          commit=$(git -C .config/nvim rev-parse --short HEAD)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Neovim: $subject ($commit)"
+          git push
