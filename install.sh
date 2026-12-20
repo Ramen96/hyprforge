@@ -6,10 +6,12 @@
 # What it does, after asking which browser you want, showing the plan and asking:
 #   1. installs the packages with pacman (any your repos don't have are skipped and listed),
 #      plus your browser (from the AUR with paru or yay if that's the only place it is)
-#   2. clones the repo to ~/hyprforge, or updates it if it's already there
+#   2. clones the repo to ~/hyprforge, or updates it if it's already there (with the
+#      Neovim config, a submodule from github.com/Ramen96/nvim)
 #   3. moves configs that would be in the way to ~/hyprforge-backup/<date>/
 #   4. links everything into ~/.config with GNU Stow
-#   5. makes ~/Pictures/Wallpapers and sets Nautilus to open folders
+#   5. sets up Neovim with the nvim repo's own installer (.config/nvim/install-linux.sh)
+#   6. makes ~/Pictures/Wallpapers and sets Nautilus to open folders
 # Safe to run again: it only installs what's missing and only moves what's in the way.
 #
 # Settings (environment variables):
@@ -18,6 +20,7 @@
 #   HYPRFORGE_YES=1 don't ask, just go (for when there's no terminal to ask on)
 #   HYPRFORGE_BROWSER  browser to set up without asking: zen, brave, firefox, librewolf,
 #                      floorp, chromium, ungoogled, vivaldi or chrome
+#   NVIM_NO_AI=1    set up Neovim without Claude Code and the Avante bridge
 
 set -euo pipefail
 
@@ -40,8 +43,7 @@ PACKAGES=(
     ttf-jetbrains-mono-nerd plasma-integration plasma-workspace breeze breeze-gtk breeze-icons papirus-icon-theme
     # apps (steam needs the multilib repo, which CachyOS has on by default)
     nautilus gvfs mission-center steam bluetui
-    # Neovim (LazyVim) and what its plugins build with
-    neovim ripgrep fd tree-sitter-cli lazygit gcc make unzip nodejs npm clang cmake
+    # (Neovim's packages are installed by its own installer, step 5)
     # CachyOS's package manager, for the updates icon (skipped elsewhere: paru or yay work too)
     shelly
 )
@@ -198,6 +200,11 @@ else
     echo "  Configs:   anything in ~/.config that's in the way goes to $BACKUP"
 fi
 echo "  Then:      link everything into ~/.config with Stow"
+if [ -n "${NVIM_NO_AI:-}" ]; then
+    echo "  Neovim:    its packages and plugins, with .config/nvim/install-linux.sh"
+else
+    echo "  Neovim:    its packages, plugins, Claude Code and the Avante bridge, with .config/nvim/install-linux.sh"
+fi
 if [ -n "$b_name" ]; then
     case $b_state in
         installed) echo "  Browser:   $b_name (already installed), opened with Super + B" ;;
@@ -258,10 +265,18 @@ fi
 if [ -d "$DIR/.git" ]; then
     say "Updating $DIR"
     git -C "$DIR" pull --ff-only || warn "couldn't fast-forward (local changes?). Carrying on with what's there."
+    # Neovim used to be a plain folder in the repo. Files git doesn't track can keep that
+    # folder around after the pull, and the submodule can't be checked out over it.
+    if [ -d "$DIR/.config/nvim" ] && [ ! -e "$DIR/.config/nvim/.git" ] && [ -f "$DIR/.gitmodules" ]; then
+        mkdir -p "$BACKUP"
+        mv "$DIR/.config/nvim" "$BACKUP/nvim-old-folder"
+        ok "moved the old Neovim folder to $BACKUP/nvim-old-folder"
+    fi
+    git -C "$DIR" submodule update --init --recursive || warn "couldn't check out the Neovim config (submodule)"
 else
     [ ! -e "$DIR" ] || die "$DIR exists but isn't a git repo. Move it and run this again."
     say "Cloning to $DIR"
-    git clone "$REPO" "$DIR"
+    git clone --recurse-submodules "$REPO" "$DIR"
 fi
 
 # --- 3. move what's in the way ---------------------------------------------------
@@ -283,7 +298,18 @@ say "Linking into ~/.config"
 stow -d "$DIR" -t "$HOME" --restow .
 ok "linked"
 
-# --- 5. first-run bits -------------------------------------------------------------
+# --- 5. Neovim --------------------------------------------------------------------
+# The config is its own repo (a submodule), with its own installer for its packages,
+# Claude Code and plugins. It sees the submodule and leaves the config itself alone.
+nvim_installer="$DIR/.config/nvim/install-linux.sh"
+if [ -f "$nvim_installer" ]; then
+    say "Setting up Neovim"
+    NVIM_YES=1 bash "$nvim_installer" || warn "Neovim setup had a problem. Run 'bash $nvim_installer' to see it."
+else
+    warn "the Neovim config isn't checked out. Run 'git -C $DIR submodule update --init', then 'bash $nvim_installer'."
+fi
+
+# --- 6. first-run bits -------------------------------------------------------------
 # Super + B: the browser goes in Default_Apps/local.lua (git-ignored), as the first
 # command it installed as (or its usual one, if it isn't installed yet)
 if [ -n "$b_name" ]; then

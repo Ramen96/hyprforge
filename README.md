@@ -111,7 +111,7 @@ install.sh                            # The one-line installer
 ├── fastfetch/
 │   ├── layout.jsonc                  # The terminal greeting's layout, with colour placeholders
 │   └── config.jsonc                  # GENERATED: the layout in the theme's colours
-└── nvim/                             # Neovim (LazyVim), colours follow Ghostty
+└── nvim/                             # Neovim (LazyVim): a submodule, github.com/Ramen96/nvim
 ```
 
 Each config area is a folder with a `settings.lua` as its main file, which `hyprland.lua` requires. Lua `local`s don't carry across files, so **any file that uses `app.*` needs its own `local app = require("Default_Apps.app")`**. A "nil value" error usually means that line is missing.
@@ -133,13 +133,12 @@ sudo pacman -S --needed \
   bluez bluez-utils blueman upower power-profiles-daemon \
   ttf-jetbrains-mono-nerd plasma-integration plasma-workspace breeze breeze-gtk breeze-icons papirus-icon-theme \
   nautilus gvfs mission-center steam bluetui \
-  neovim ripgrep fd tree-sitter-cli lazygit gcc make unzip nodejs npm clang cmake \
   shelly
 ```
 
 This is the same list the [installer](#install) uses. `shelly` is CachyOS-only (the updates icon uses paru or yay elsewhere), `steam` needs the multilib repo (on by default on CachyOS), and if `hyprshutdown` isn't in your repos, get it from the AUR with `paru -S hyprshutdown`. The settings menu's Network page also needs `wlctl-bin` from the AUR (`paru -S wlctl-bin`), which the installer handles.
 
-The browser isn't in this list: the installer asks which one you want (see [Browser](#browser)).
+The browser isn't in this list: the installer asks which one you want (see [Browser](#browser)). Neovim's packages aren't either: its own installer handles them (see [Neovim](#neovim)).
 
 Wallpapers live in `~/Pictures/Wallpapers` (falls back to `~/Pictures`). The last pick is saved in `~/.cache/hyprforge/wallpaper` and restored at login.
 
@@ -240,24 +239,23 @@ xdg-mime default org.gnome.Nautilus.desktop inode/directory
 
 ### Neovim
 
-The Neovim config (LazyVim) lives in `.config/nvim`. It takes its colours from Ghostty by asking the terminal, so it also works on macOS and over SSH, and it re-checks live whenever the theme loader sends it `SIGUSR1`.
+The Neovim config (LazyVim) is its own repo, [Ramen96/nvim](https://github.com/Ramen96/nvim), included here as a git submodule at `.config/nvim`, so the same config works on other machines and on macOS without the rest of hyprforge. It takes its colours from Ghostty by asking the terminal, and re-checks live whenever the theme loader sends it `SIGUSR1`.
 
-| Package | Used for |
-|---|---|
-| `neovim` (≥ 0.12) | Editor. The Ghostty colour query uses `nvim_ui_send`, which is new in 0.12 |
-| `git`, `curl`, `unzip`, `tar`, `gzip` | lazy.nvim and Mason downloads |
-| `gcc`, `make`, `tree-sitter-cli` | Building treesitter parsers |
-| `ripgrep`, `fd` | Search and file pickers (Snacks) |
-| `lazygit` | Git UI (`<leader>gg`) |
-| `nodejs`, `npm` | Most Mason language servers (TypeScript, CSS, Tailwind, Angular, Pyright, Docker) |
-| `python` | Python extra / Pyright |
-| `clang` | `clangd`, which is set to the system install rather than Mason |
-| `rustup` | Rust extra: `rustup component add rust-analyzer` |
-| `cmake` | CMake extra |
-| `dotnet-sdk` | C# (`roslyn_ls`) |
-| `imagemagick` | Image previews in Neovim (Snacks image). Optional: `ghostscript` for PDFs, `mermaid-cli` for diagrams |
-| `claude-code` CLI | The Claude Code extra and Avante's `claude-code` provider |
-| `wl-clipboard` | System clipboard (`unnamedplus`) on Wayland, already listed above |
+Its packages (`neovim`, `ripgrep`, `fd`, `lazygit`, `tree-sitter-cli`, the build tools, Node, clang, rust-analyzer, ImageMagick and more), Claude Code for the AI plugins, and the plugins themselves are installed by the nvim repo's own installer, `.config/nvim/install-linux.sh`. hyprforge's installer runs it for you; set `NVIM_NO_AI=1` to leave out Claude Code. The full list is in the [nvim README](https://github.com/Ramen96/nvim#what-gets-installed).
+
+**Updates.** The submodule points at one commit of the nvim repo. A GitHub Action in this repo moves it to the newest commit whenever the nvim repo is pushed to, so pulling hyprforge brings the latest config:
+
+```
+git -C ~/hyprforge pull
+git -C ~/hyprforge submodule update --init
+```
+
+**Editing it here.** `~/.config/nvim` is a full clone of the nvim repo, but after a submodule update it sits on a commit rather than a branch. Switch to `main` before you change anything, then commit and push from there as usual:
+
+```
+cd ~/.config/nvim
+git switch main && git pull
+```
 
 ### Wallpaper
 
@@ -335,12 +333,13 @@ curl -fsSL https://raw.githubusercontent.com/Ramen96/hyprforge/main/install.sh |
 It's worth [reading the script](install.sh) first, as with anything you pipe into a shell. It shows its plan and asks before changing anything, then:
 
 1. Asks which browser Super + B should open (see [Browser](#browser)), then installs the packages from [Dependencies](#dependencies) with pacman. Any your repos don't have are skipped and listed at the end, for example `shelly` outside CachyOS, or `hyprshutdown` where it's only in the AUR.
-2. Clones the repo to `~/hyprforge`, or updates it if it's already there.
+2. Clones the repo to `~/hyprforge` with the Neovim submodule, or updates it if it's already there.
 3. Moves any config in `~/.config` that would be in the way (an existing `hypr`, `waybar`, `nvim` and so on) to `~/hyprforge-backup/<date>/`.
 4. Links everything into `~/.config` with Stow.
-5. Makes `~/Pictures/Wallpapers` and sets Nautilus to open folders.
+5. Sets up Neovim with its own installer (see [Neovim](#neovim)).
+6. Makes `~/Pictures/Wallpapers` and sets Nautilus to open folders.
 
-Running it again is safe: it only installs what's missing and only moves what's in the way. Settings: `HYPRFORGE_DIR` (where the repo goes), `HYPRFORGE_YES=1` (don't ask), `HYPRFORGE_BROWSER` (pick the browser without asking, for example `firefox`).
+Running it again is safe: it only installs what's missing and only moves what's in the way. Settings: `HYPRFORGE_DIR` (where the repo goes), `HYPRFORGE_YES=1` (don't ask), `HYPRFORGE_BROWSER` (pick the browser without asking, for example `firefox`), `NVIM_NO_AI=1` (Neovim without Claude Code).
 
 ### Browser
 
@@ -362,17 +361,18 @@ The repo mirrors your home folder and is linked into place with [GNU Stow](https
 
 ```
 sudo pacman -S stow git
-git clone https://github.com/Ramen96/hyprforge.git ~/hyprforge
+git clone --recurse-submodules https://github.com/Ramen96/hyprforge.git ~/hyprforge
 
 # Move any existing configs out of the way (stow won't overwrite real folders)
 mkdir -p ~/config-backup
 mv ~/.config/{hypr,waybar,fuzzel,ghostty,swaync,fastfetch,nvim} ~/config-backup/ 2>/dev/null
 
 cd ~/hyprforge && stow .
+bash ~/hyprforge/.config/nvim/install-linux.sh   # Neovim's packages and plugins
 hyprctl reload   # the loader regenerates theme files (git-ignored)
 ```
 
-Check it with `ls -l ~/.config | grep hyprforge`. Each folder should be a link into the repo. `.stow-local-ignore` keeps the repo's own files (`README.md`, `LICENSE`, `install.sh`, `.gitignore` and an `assets/` folder for pictures) out of your home folder. SwayNC's `config.json` and `style.css` are in the repo. Its `theme.css` is generated by the loader and git-ignored.
+Check it with `ls -l ~/.config | grep hyprforge`. Each folder should be a link into the repo. `.stow-local-ignore` keeps the repo's own files (`README.md`, `LICENSE`, `install.sh`, `.gitignore`, `.gitmodules`, `.github/` and an `assets/` folder for pictures) out of your home folder. SwayNC's `config.json` and `style.css` are in the repo. Its `theme.css` is generated by the loader and git-ignored.
 
 To unlink everything again: `cd ~/hyprforge && stow -D .`
 
